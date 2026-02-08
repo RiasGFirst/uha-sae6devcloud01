@@ -1,3 +1,3 @@
 # uha-sae6devcloud01/terraform
 
-Ce dossier sert a toute la configuration Terraform
+Ce dossier sert à toute la configuration Terraform

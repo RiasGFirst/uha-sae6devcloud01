@@ -1,3 +1,3 @@
 # uha-sae6devcloud01
 
-Ce dossier sert a toute la configuration Ansible
+Ce dossier sert à toute la configuration Ansible
