@@ -98,7 +98,7 @@ cd api && python3 addrservice/tornado/server.py --port 8080 --config ./configs/a
 
 ### A faire
 - [ ] Dockerfile pour l'API
-- [x] Configuration Terraform
+- [ ] Configuration Terraform
 - [ ] Playbooks Ansible
 - [ ] Manifests Kubernetes
 - [ ] CI/CD GitLab
@@ -120,14 +120,6 @@ cd api && python3 addrservice/tornado/server.py --port 8080 --config ./configs/a
 
 ### Terraform
 - [x] Expérience préalable (init/plan/apply)
-- [x] Provider Proxmox (telmate/proxmox)
-- [x] Ressources avec for_each et maps
-- [x] Variables avec types complexes (map of objects)
-- [x] Gestion des secrets (sensitive, .gitignore sur tfvars)
-- [x] templatefile() pour génération dynamique
-- [x] local_file pour écrire des fichiers (inventaire Ansible)
-- [x] Outputs pour exposer des valeurs
-- [x] Lock file (.terraform.lock.hcl) et reproductibilité
 
 ---
 
@@ -139,8 +131,4 @@ cd api && python3 addrservice/tornado/server.py --port 8080 --config ./configs/a
 - Création du fichier CLAUDE.md
 - Configuration ProxMox complète : utilisateur terraform@pve, rôle TerraformProv, template Ubuntu 24.04 (ID 9000)
 - Documentation rédigée dans docs/setup-proxmox.md
-- Configuration Terraform complète : 4 VMs (gitlab, k3s-master, 2 workers)
-- Génération automatique de l'inventaire Ansible via local_file
-- terraform apply réussi, VMs déployées
-- Documentation terraform/README.md complétée (prérequis, variables, usage, outputs)
-- Prochaine étape : playbooks Ansible
+- Prochaine étape : code Terraform
