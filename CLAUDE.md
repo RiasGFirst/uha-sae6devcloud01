@@ -109,7 +109,17 @@ cd api && python3 addrservice/tornado/server.py --port 8080 --config ./configs/a
 
 *(Section mise à jour par le mentor après vérification)*
 
-*(À évaluer)*
+### ProxMox
+- [x] Installation et configuration de base
+- [x] Gestion des repositories (entreprise vs no-subscription)
+- [x] Création de rôles avec privilèges spécifiques (principe du moindre privilège)
+- [x] Création d'utilisateurs et assignation de rôles (ACL)
+- [x] Création de templates VM avec cloud-init
+- [x] Utilisation de libguestfs-tools pour personnaliser les images cloud
+- [x] Configuration qemu-guest-agent
+
+### Terraform
+- [x] Expérience préalable (init/plan/apply)
 
 ---
 
@@ -117,4 +127,8 @@ cd api && python3 addrservice/tornado/server.py --port 8080 --config ./configs/a
 
 *(Historique des sessions de mentorat)*
 
-**2026-02-09** : Création du fichier CLAUDE.md. Évaluation initiale des acquis à faire.
+**2026-02-09** :
+- Création du fichier CLAUDE.md
+- Configuration ProxMox complète : utilisateur terraform@pve, rôle TerraformProv, template Ubuntu 24.04 (ID 9000)
+- Documentation rédigée dans docs/setup-proxmox.md
+- Prochaine étape : code Terraform
