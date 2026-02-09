@@ -46,7 +46,6 @@ variable "cipassword" {
 variable "pm_api_url" {
     description = "API URL of ProxMox"
     type        = string
-    default     = "https://192.168.20.1:8006/api2/json"
 }
 
 variable "pm_user" {
