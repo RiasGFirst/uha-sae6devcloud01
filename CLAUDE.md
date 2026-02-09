@@ -1,0 +1,134 @@
+# CLAUDE.md - Contexte du Projet SAE 6 DevCloud
+
+## Description du Projet
+
+Projet d'infrastructure universitaire (SAE 6) combinant :
+- Une **API microservice** Python (Address Book Service)
+- Une **infrastructure complète** de déploiement en production sur Kubernetes
+
+**Objectif pédagogique** : Mettre en place une infrastructure complète avec GitLab et un cluster Kubernetes prêt pour la production.
+
+---
+
+## Architecture Globale
+
+| Composant | Technologie | Rôle |
+|-----------|------------|------|
+| Hyperviseur | ProxMox | Virtualisation des 4 VMs |
+| Provisionneur | Terraform | Création et configuration des VMs |
+| Configurateur | Ansible | Configuration des serveurs |
+| Orchestrateur | Kubernetes (K3S) | Déploiement des applications |
+| Registre | GitLab Registry | Stockage des images Docker |
+| API | Python Tornado | Service d'adresses |
+
+### VMs déployées :
+- `uha-gitlab` : GitLab + DNS + Registry
+- `uha-k3s-master` : Noeud maître Kubernetes
+- `uha-k3s-worker1` : Noeud worker Kubernetes
+- `uha-k3s-worker2` : Noeud worker Kubernetes
+
+---
+
+## Structure du Projet
+
+```
+/
+├── ansible/          # Configuration Ansible (à compléter)
+├── api/              # API Address Book (Python/Tornado)
+│   ├── addrservice/  # Code source principal
+│   ├── configs/      # Configuration YAML
+│   ├── data/         # Données de test
+│   ├── schema/       # JSON Schema de validation
+│   └── tests/        # Tests unitaires et intégration
+├── kubernetes/       # Manifests K8s (à compléter)
+├── terraform/        # Infrastructure as Code (à compléter)
+└── docs/             # Documentation technique
+```
+
+---
+
+## Technologies Utilisées
+
+### Backend (API)
+- Python 3 avec Tornado (async/await)
+- aiohttp, PyYAML, jsonschema
+- Logging canonique (logfmt)
+
+### Quality Assurance
+- mypy (type checking)
+- flake8 (linting)
+- coverage + unittest
+
+### Infrastructure
+- Terraform, Ansible, Kubernetes (K3S), Docker, ProxMox
+
+---
+
+## Commandes Utiles
+
+```bash
+# API - Démarrage serveur
+cd api && python3 addrservice/tornado/server.py --port 8080 --config ./configs/addressbook-local.yaml --debug
+
+# QA
+./run.py lint        # flake8
+./run.py typecheck   # mypy
+./run.py test        # tous les tests
+```
+
+---
+
+## Conventions Git
+
+- Branche principale : `main`
+- Format des commits : `type: description #issue`
+- Types : `feat`, `fix`, `docs`, `refactor`, `test`, `chore`
+
+---
+
+## Etat d'Avancement
+
+### Fait
+- [x] Structure des dossiers du projet
+- [x] API Address Book complète (code source)
+- [x] Documentation API (README_API.md)
+- [x] Tests unitaires et d'intégration
+- [x] README pour chaque module
+- [x] Documentation setup ProxMox
+
+### A faire
+- [ ] Dockerfile pour l'API
+- [ ] Configuration Terraform
+- [ ] Playbooks Ansible
+- [ ] Manifests Kubernetes
+- [ ] CI/CD GitLab
+
+---
+
+## Concepts Acquis par l'Utilisateur
+
+*(Section mise à jour par le mentor après vérification)*
+
+### ProxMox
+- [x] Installation et configuration de base
+- [x] Gestion des repositories (entreprise vs no-subscription)
+- [x] Création de rôles avec privilèges spécifiques (principe du moindre privilège)
+- [x] Création d'utilisateurs et assignation de rôles (ACL)
+- [x] Création de templates VM avec cloud-init
+- [x] Utilisation de libguestfs-tools pour personnaliser les images cloud
+- [x] Configuration qemu-guest-agent
+
+### Terraform
+- [x] Expérience préalable (init/plan/apply)
+
+---
+
+## Notes de Session
+
+*(Historique des sessions de mentorat)*
+
+**2026-02-09** :
+- Création du fichier CLAUDE.md
+- Configuration ProxMox complète : utilisateur terraform@pve, rôle TerraformProv, template Ubuntu 24.04 (ID 9000)
+- Documentation rédigée dans docs/setup-proxmox.md
+- Prochaine étape : code Terraform
