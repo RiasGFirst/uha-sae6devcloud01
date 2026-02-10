@@ -42,6 +42,13 @@ variable "cipassword" {
     default     = null
 }
 
+variable "sshkey" {
+    description = "SSH PubKey for cloud-init"
+    type        = string
+    default     = null
+}
+
+
 # AUTH INFOS
 variable "pm_api_url" {
     description = "API URL of ProxMox"

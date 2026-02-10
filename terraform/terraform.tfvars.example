@@ -1,0 +1,36 @@
+pm_api_url      = "https://X.X.X.X:8006/api2/json"
+pm_password     = ""
+
+cipassword      = ""
+sshkey          = "ssh-ed25519 AdcS2D3CEIZJCRIJipookcvfv.. SAE6.DEVCLOUD.01"
+
+vms = {
+    "uha-gitlab" = {
+        type        = "main-srv"
+        vmid        = 
+        cores       = 
+        memory      = 
+        disk_size   = 
+    }
+    "uha-k3s-master" = {
+        type       = "k3s"
+        vmid       = 
+        cores      = 
+        memory     = 
+        disk_size  = 
+    }
+    "uha-k3s-worker1" = {
+        type       = "k3s"
+        vmid       = 
+        cores      = 
+        memory     = 
+        disk_size  = 
+    }
+    "uha-k3s-worker2" = {
+        type       = "k3s"
+        vmid       = 
+        cores      = 
+        memory     = 
+        disk_size  = 
+    }
+}

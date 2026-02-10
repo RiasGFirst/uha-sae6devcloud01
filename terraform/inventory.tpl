@@ -19,4 +19,3 @@ ${vm.name} ansible_host=${vm.ip_addr}
 
 [all:vars]
 ansible_user=${user}
-ansible_ssh_pass=${ssh_pass}

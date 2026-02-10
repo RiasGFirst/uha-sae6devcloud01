@@ -73,6 +73,7 @@ resource "proxmox_vm_qemu" "vms" {
   # ===== CLOUD-INIT =====
   ciuser     = var.ciuser
   cipassword = var.cipassword
+  sshkeys    = var.sshkey
   ipconfig0  = "ip=dhcp"
 }
 
@@ -93,7 +94,6 @@ output "ansible_inventory" {
       }
     }
     user = var.ciuser
-    ssh_pass = var.cipassword 
   })
   sensitive = true
 }
@@ -108,7 +108,6 @@ resource "local_file" "ansible_inventory" {
       }
     }
     user = var.ciuser
-    ssh_pass = var.cipassword 
   })
   filename  = "../ansible/inventory.ini"
 }
