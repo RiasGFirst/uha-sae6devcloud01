@@ -1,7 +1,6 @@
 ---
 - name: Setup Bind9 on the infrastructure
   hosts: main_srv
-  become: true
 
   vars:
     domain: mtrag.lan
@@ -69,3 +68,27 @@
         name: bind9
         state: restarted
 
+
+- name: Initialize DNS on all the infrastructure
+  hosts: k3s
+
+  vars:
+    domain: mtrag.lan
+
+  tasks:
+    - name: Stop and Disable systemd-resolved
+      service:
+        name: systemd-resolved
+        state: stopped
+        enabled: no
+    
+    - name: Create /etc/resolv.conf
+      copy:
+        content: |
+          nameserver {{ hostvars[groups['main_srv'][0]]['ansible_host'] }}
+          search {{ domain }}
+        dest: /etc/resolv.conf
+    
+    - name: Verify DNS Resolv
+      command: nslookup ns.{{ domain }}
+      changed_when: false
