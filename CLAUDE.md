@@ -99,6 +99,7 @@ cd api && python3 addrservice/tornado/server.py --port 8080 --config ./configs/a
 ### A faire
 - [ ] Dockerfile pour l'API
 - [x] Configuration Terraform
+- [x] Structure Ansible (ansible.cfg, inventaire)
 - [ ] Playbooks Ansible
 - [ ] Manifests Kubernetes
 - [ ] CI/CD GitLab
@@ -128,6 +129,17 @@ cd api && python3 addrservice/tornado/server.py --port 8080 --config ./configs/a
 - [x] local_file pour écrire des fichiers (inventaire Ansible)
 - [x] Outputs pour exposer des valeurs
 - [x] Lock file (.terraform.lock.hcl) et reproductibilité
+- [x] Injection de clés SSH via cloud-init (sshkeys)
+- [x] Lecture du plan Terraform (symboles ~, -/+, +, -)
+
+### Ansible
+- [x] Structure de base (ansible.cfg, inventory.ini, playbooks/, templates/)
+- [x] Configuration ansible.cfg (inventory, host_key_checking, interpreter_python)
+- [x] Directive private_key_file pour authentification SSH par clé
+- [x] Section [privilege_escalation] et become
+- [x] Inventaire INI avec groupes et variables [group:vars]
+- [x] Commande ansible-config pour explorer les options
+- [x] Module ping pour tester la connectivité
 
 ---
 
@@ -144,3 +156,16 @@ cd api && python3 addrservice/tornado/server.py --port 8080 --config ./configs/a
 - terraform apply réussi, VMs déployées
 - Documentation terraform/README.md complétée (prérequis, variables, usage, outputs)
 - Prochaine étape : playbooks Ansible
+
+**2026-02-10** :
+- Réflexion sur la sécurisation des credentials Ansible (vault vs clés SSH)
+- Issue #10 : Injection de clés SSH via Terraform/cloud-init
+  - Génération paire de clés ED25519
+  - Variable sshkey dans Terraform
+  - Test de connexion SSH sans mot de passe validé
+  - Documentation terraform.tfvars.example créée
+- Structure Ansible complétée :
+  - ansible.cfg avec private_key_file et privilege_escalation
+  - Inventaire généré par Terraform (sans mot de passe)
+  - Test ansible ping réussi sur les 4 VMs
+- Prochaine étape : playbook update-servers.yml
