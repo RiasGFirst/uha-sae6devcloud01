@@ -100,7 +100,7 @@ cd api && python3 addrservice/tornado/server.py --port 8080 --config ./configs/a
 - [ ] Dockerfile pour l'API
 - [x] Configuration Terraform
 - [x] Structure Ansible (ansible.cfg, inventaire)
-- [ ] Playbooks Ansible
+- [x] Playbooks Ansible
 - [ ] Manifests Kubernetes
 - [ ] CI/CD GitLab
 
@@ -151,6 +151,12 @@ cd api && python3 addrservice/tornado/server.py --port 8080 --config ./configs/a
 - [x] Module service (state, enabled)
 - [x] Paramètre creates pour idempotence avec shell/command
 - [x] Concept d'idempotence (changed=0 sur seconde exécution)
+- [x] Module template pour déployer des fichiers Jinja2
+- [x] Templates Jinja2 (fichiers .j2, syntaxe {{ }} et {% %})
+- [x] Variable group_names pour conditionnel selon les groupes
+- [x] Directive {% set %} pour définir des variables dans le template
+- [x] Filtres Jinja2 : upper, format (syntaxe printf %-Xs)
+- [x] Variable ansible_facts pour accéder aux facts (nouvelle syntaxe)
 
 ---
 
@@ -192,4 +198,10 @@ cd api && python3 addrservice/tornado/server.py --port 8080 --config ./configs/a
   - Paramètre creates pour idempotence
   - Module service pour démarrage automatique
   - Déployé sur les 4 VMs, idempotence validée
-- Prochaine étape : playbook setup-motd.yml (templates Jinja2)
+- Playbook setup-motd.yml créé et testé :
+  - Template Jinja2 avec variables dynamiques
+  - Conditionnels {% if %} avec group_names
+  - Filtres format() pour alignement printf
+  - MOTD personnalisé par type de serveur (Main Server vs K3S Node)
+  - Déployé sur les 4 VMs
+- Issue #5 terminée : tous les playbooks Ansible créés

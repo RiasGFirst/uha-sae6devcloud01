@@ -1,0 +1,15 @@
+---
+- name: Personnalisation du MOTD (Message of the Day)
+  hosts: all
+  become: true
+
+  tasks:
+    - name: Désactiver les scripts MOTD par défaut d'Ubuntu
+      shell: chmod -x /etc/update-motd.d/*
+      ignore_errors: true
+
+    - name: Créer le MOTD personnalisé
+      template:
+        src: ../templates/motd.j2
+        dest: /etc/motd
+        mode: '0644'
