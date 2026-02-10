@@ -43,6 +43,7 @@ become = true
 | cleanup.yml | Playbook de nettoyage systeme | all |
 | setup-motd.yml | Playbook pour mettre un MOTD customiser | all |
 | install-docker.yml | Playbook pour installer Docker | all |
+| setup-bind9.yml | Playbook pour installer le service Bind9 et configurer les clients DNS | main_srv + k3s |
 
 ## Usage
 

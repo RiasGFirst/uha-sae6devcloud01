@@ -157,6 +157,17 @@ cd api && python3 addrservice/tornado/server.py --port 8080 --config ./configs/a
 - [x] Directive {% set %} pour définir des variables dans le template
 - [x] Filtres Jinja2 : upper, format (syntaxe printf %-Xs)
 - [x] Variable ansible_facts pour accéder aux facts (nouvelle syntaxe)
+- [x] Handlers avec notify pour redémarrage conditionnel de services
+- [x] Multiple plays dans un seul playbook (hosts différents)
+- [x] hostvars et groups pour accéder aux variables d'autres hosts
+- [x] Module copy avec paramètre content pour créer des fichiers inline
+
+### DNS / BIND9
+- [x] Structure BIND9 (named.conf.local, named.conf.options, db.zone)
+- [x] Enregistrements DNS : SOA, NS, A, CNAME
+- [x] Forwarders DNS pour résolution externe
+- [x] Conflit systemd-resolved avec BIND9 (doit être désactivé)
+- [x] Commandes named-checkconf et named-checkzone pour validation
 
 ---
 
@@ -205,3 +216,14 @@ cd api && python3 addrservice/tornado/server.py --port 8080 --config ./configs/a
   - MOTD personnalisé par type de serveur (Main Server vs K3S Node)
   - Déployé sur les 4 VMs
 - Issue #5 terminée : tous les playbooks Ansible créés
+- Issue #6 terminée : DNS local avec BIND9
+  - Templates Jinja2 créés : db.zone.j2, named.conf.local.j2, named.conf.options.j2
+  - Playbook setup-bind9.yml avec 2 plays :
+    - Play 1 (main_srv) : Installation et configuration serveur BIND9
+    - Play 2 (k3s) : Configuration clients DNS
+  - Handlers pour redémarrage conditionnel de BIND9
+  - Accès dynamique aux IPs via hostvars[groups['main_srv'][0]]['ansible_host']
+  - systemd-resolved désactivé sur toutes les VMs
+  - Idempotence validée (changed=0 à la 2e exécution)
+  - Documentation docs/setup-dns.md créée
+  - ansible/README.md mis à jour avec setup-bind9.yml
