@@ -1,0 +1,13 @@
+{%- set role = 'Main Server' if 'main_srv' in group_names else 'K3S Node' -%}
+╔═══════════════════════════════════════════════════════╗
+║  🚀 {{ "%-50s" | format(inventory_hostname | upper) }}║
+╠═══════════════════════════════════════════════════════╣
+║  Role: {{ "%-47s" | format(role) }}║
+║                                                       ║
+║  IP: {{ "%-49s" | format(ansible_facts['default_ipv4']['address']) }}║
+║                                                       ║
+║  Status: Probably working ¯\_(ツ)_/¯                  ║
+╠═══════════════════════════════════════════════════════╣
+║  💡 Pro tip: Have you tried turning it off            ║
+║      and on again?                                    ║
+╚═══════════════════════════════════════════════════════╝

@@ -99,7 +99,8 @@ cd api && python3 addrservice/tornado/server.py --port 8080 --config ./configs/a
 ### A faire
 - [ ] Dockerfile pour l'API
 - [x] Configuration Terraform
-- [ ] Playbooks Ansible
+- [x] Structure Ansible (ansible.cfg, inventaire)
+- [x] Playbooks Ansible
 - [ ] Manifests Kubernetes
 - [ ] CI/CD GitLab
 
@@ -128,6 +129,34 @@ cd api && python3 addrservice/tornado/server.py --port 8080 --config ./configs/a
 - [x] local_file pour écrire des fichiers (inventaire Ansible)
 - [x] Outputs pour exposer des valeurs
 - [x] Lock file (.terraform.lock.hcl) et reproductibilité
+- [x] Injection de clés SSH via cloud-init (sshkeys)
+- [x] Lecture du plan Terraform (symboles ~, -/+, +, -)
+
+### Ansible
+- [x] Structure de base (ansible.cfg, inventory.ini, playbooks/, templates/)
+- [x] Configuration ansible.cfg (inventory, host_key_checking, interpreter_python)
+- [x] Directive private_key_file pour authentification SSH par clé
+- [x] Section [privilege_escalation] et become
+- [x] Inventaire INI avec groupes et variables [group:vars]
+- [x] Commande ansible-config pour explorer les options
+- [x] Module ping pour tester la connectivité
+- [x] Structure d'un playbook (name, hosts, tasks)
+- [x] Module apt (update_cache, upgrade, autoremove, purge, clean)
+- [x] Module stat + register pour vérifier l'existence d'un fichier
+- [x] Module reboot avec conditions (when)
+- [x] Module command pour exécuter des commandes shell
+- [x] Option --limit pour cibler un host spécifique
+- [x] Commande find avec -atime/-amin pour nettoyage sélectif
+- [x] Module shell vs command (shell pour pipes/redirections, command par défaut)
+- [x] Module service (state, enabled)
+- [x] Paramètre creates pour idempotence avec shell/command
+- [x] Concept d'idempotence (changed=0 sur seconde exécution)
+- [x] Module template pour déployer des fichiers Jinja2
+- [x] Templates Jinja2 (fichiers .j2, syntaxe {{ }} et {% %})
+- [x] Variable group_names pour conditionnel selon les groupes
+- [x] Directive {% set %} pour définir des variables dans le template
+- [x] Filtres Jinja2 : upper, format (syntaxe printf %-Xs)
+- [x] Variable ansible_facts pour accéder aux facts (nouvelle syntaxe)
 
 ---
 
@@ -144,3 +173,35 @@ cd api && python3 addrservice/tornado/server.py --port 8080 --config ./configs/a
 - terraform apply réussi, VMs déployées
 - Documentation terraform/README.md complétée (prérequis, variables, usage, outputs)
 - Prochaine étape : playbooks Ansible
+
+**2026-02-10** :
+- Réflexion sur la sécurisation des credentials Ansible (vault vs clés SSH)
+- Issue #10 : Injection de clés SSH via Terraform/cloud-init
+  - Génération paire de clés ED25519
+  - Variable sshkey dans Terraform
+  - Test de connexion SSH sans mot de passe validé
+  - Documentation terraform.tfvars.example créée
+- Structure Ansible complétée :
+  - ansible.cfg avec private_key_file et privilege_escalation
+  - Inventaire généré par Terraform (sans mot de passe)
+  - Test ansible ping réussi sur les 4 VMs
+- Playbook update-servers.yml créé et testé :
+  - apt update/upgrade avec cache_valid_time
+  - Reboot conditionnel si /var/run/reboot-required existe
+- Playbook cleanup.yml créé et testé :
+  - Nettoyage cache apt et autoremove
+  - Rotation logs journalctl (vacuum-time)
+  - Suppression fichiers temporaires (find -amin)
+- Playbook install-docker.yml créé et testé :
+  - Installation via script officiel get.docker.com
+  - Module shell avec pipe (curl | bash)
+  - Paramètre creates pour idempotence
+  - Module service pour démarrage automatique
+  - Déployé sur les 4 VMs, idempotence validée
+- Playbook setup-motd.yml créé et testé :
+  - Template Jinja2 avec variables dynamiques
+  - Conditionnels {% if %} avec group_names
+  - Filtres format() pour alignement printf
+  - MOTD personnalisé par type de serveur (Main Server vs K3S Node)
+  - Déployé sur les 4 VMs
+- Issue #5 terminée : tous les playbooks Ansible créés

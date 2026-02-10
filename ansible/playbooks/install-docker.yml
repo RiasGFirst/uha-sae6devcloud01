@@ -1,0 +1,20 @@
+---
+- name: Install Docker using official script
+  hosts: all
+
+  tasks:
+    - name: Install prerequisites (curl)
+      apt:
+        name: curl
+        state: present
+
+    - name: Download and install Docker
+      shell: "curl -fsSL https://get.docker.com | CHANNEL=stable bash"
+      args:
+        creates: /usr/bin/docker
+        
+    - name: Ensure Docker service is running
+      service:
+        name: docker
+        state: started
+        enabled: yes
