@@ -1,0 +1,19 @@
+---
+- name: Cleanup servers
+  hosts: all
+
+  tasks:
+    - name: Clean apt cache
+      apt:
+        clean: yes
+
+    - name: Remove unused packages
+      apt:
+        autoremove: yes
+        purge: yes
+    
+    - name: Remove Journalctl logs
+      command: journalctl --vacuum-time=1d
+
+    - name: Remove temporary file
+      command: find /tmp -type f -amin +60 -delete

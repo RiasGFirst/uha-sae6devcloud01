@@ -140,6 +140,13 @@ cd api && python3 addrservice/tornado/server.py --port 8080 --config ./configs/a
 - [x] Inventaire INI avec groupes et variables [group:vars]
 - [x] Commande ansible-config pour explorer les options
 - [x] Module ping pour tester la connectivité
+- [x] Structure d'un playbook (name, hosts, tasks)
+- [x] Module apt (update_cache, upgrade, autoremove, purge, clean)
+- [x] Module stat + register pour vérifier l'existence d'un fichier
+- [x] Module reboot avec conditions (when)
+- [x] Module command pour exécuter des commandes shell
+- [x] Option --limit pour cibler un host spécifique
+- [x] Commande find avec -atime/-amin pour nettoyage sélectif
 
 ---
 
@@ -168,4 +175,11 @@ cd api && python3 addrservice/tornado/server.py --port 8080 --config ./configs/a
   - ansible.cfg avec private_key_file et privilege_escalation
   - Inventaire généré par Terraform (sans mot de passe)
   - Test ansible ping réussi sur les 4 VMs
-- Prochaine étape : playbook update-servers.yml
+- Playbook update-servers.yml créé et testé :
+  - apt update/upgrade avec cache_valid_time
+  - Reboot conditionnel si /var/run/reboot-required existe
+- Playbook cleanup.yml créé et testé :
+  - Nettoyage cache apt et autoremove
+  - Rotation logs journalctl (vacuum-time)
+  - Suppression fichiers temporaires (find -amin)
+- Prochaine étape : playbook install-docker.yml
