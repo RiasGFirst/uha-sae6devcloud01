@@ -1,0 +1,14 @@
+$TTL 604800
+@       IN  SOA ns.{{ domain }}.    admin.{{ domain }}. (
+        2026020401 ; Serial
+        604800     ; Refresh
+        86400      ; Retry
+        2419200    ; Expire
+        604800 )   ; Negative Cache TTL
+
+@       IN  NS  ns.{{ domain }}.
+ns      IN  A   {{ hostvars[groups['main_srv'][0]]['ansible_host'] }}
+gitlab  IN  CNAME   ns
+{% for host in groups['k3s'] %}
+{{ host }}      IN  A   {{ hostvars[host]['ansible_host'] }}
+{% endfor %}
