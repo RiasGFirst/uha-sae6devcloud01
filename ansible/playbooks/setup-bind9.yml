@@ -1,0 +1,71 @@
+---
+- name: Setup Bind9 on the infrastructure
+  hosts: main_srv
+  become: true
+
+  vars:
+    domain: mtrag.lan
+
+  tasks:
+    - name: Install Bind9
+      apt:
+        name: 
+          - bind9
+          - bind9utils
+          - bind9-doc
+        state: present
+    
+    - name: Creating named.conf.local file
+      template:
+        src: ../templates/named.conf.local.j2
+        dest: /etc/bind/named.conf.local
+      notify: Restart Bind9
+    
+    - name: Creating db.{{ domain }} file
+      template:
+        src: ../templates/db.zone.j2
+        dest: /etc/bind/db.{{ domain }}
+      notify: Restart Bind9
+
+    - name: Creating named.conf.options file
+      template:
+        src: ../templates/named.conf.options.j2
+        dest: /etc/bind/named.conf.options
+      notify: Restart Bind9
+    
+    - name: Check Bind9 config
+      command: named-checkconf
+      changed_when: false
+
+    - name: Check Bind9 zone
+      command: named-checkzone {{ domain }} /etc/bind/db.{{ domain }}
+      changed_when: false
+
+    - name: Enable Bind9 service
+      service:
+        name: bind9
+        enabled: yes
+
+    - name: Stop and Disable systemd-resolved
+      service:
+        name: systemd-resolved
+        state: stopped
+        enabled: no
+
+    - name: Create /etc/resolv.conf
+      copy:
+        content: |
+          nameserver 127.0.0.1
+          search {{ domain }}
+        dest: /etc/resolv.conf
+    
+    - name: Verify DNS Resolv
+      command: nslookup ns.{{ domain }}
+      changed_when: false
+
+  handlers:
+    - name: Restart Bind9
+      service:
+        name: bind9
+        state: restarted
+
