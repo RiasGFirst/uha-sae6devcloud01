@@ -147,6 +147,10 @@ cd api && python3 addrservice/tornado/server.py --port 8080 --config ./configs/a
 - [x] Module command pour exécuter des commandes shell
 - [x] Option --limit pour cibler un host spécifique
 - [x] Commande find avec -atime/-amin pour nettoyage sélectif
+- [x] Module shell vs command (shell pour pipes/redirections, command par défaut)
+- [x] Module service (state, enabled)
+- [x] Paramètre creates pour idempotence avec shell/command
+- [x] Concept d'idempotence (changed=0 sur seconde exécution)
 
 ---
 
@@ -182,4 +186,10 @@ cd api && python3 addrservice/tornado/server.py --port 8080 --config ./configs/a
   - Nettoyage cache apt et autoremove
   - Rotation logs journalctl (vacuum-time)
   - Suppression fichiers temporaires (find -amin)
-- Prochaine étape : playbook install-docker.yml
+- Playbook install-docker.yml créé et testé :
+  - Installation via script officiel get.docker.com
+  - Module shell avec pipe (curl | bash)
+  - Paramètre creates pour idempotence
+  - Module service pour démarrage automatique
+  - Déployé sur les 4 VMs, idempotence validée
+- Prochaine étape : playbook setup-motd.yml (templates Jinja2)
