@@ -49,16 +49,6 @@
       lineinfile:
         path: /etc/fstab
         line: /swapfile none swap sw 0 0
-    
-    - name: Reboot the machine
-      reboot:
-        msg: "Reboot by Ansible after adding swap"
-        connect_timeout: 5
-        reboot_timeout: 600
-        pre_reboot_delay: 0
-        post_reboot_delay: 30
-        test_command: uptime
-      when: not result_swapfile.stat.exists
     #==========#
 
     #== GITLAB ==#
@@ -137,8 +127,46 @@
         msg: "The GitLab Password is: {{ gitlab_passwd.stdout }}"
     #============#
 
+    #== GITLAB RUNNER ==#  
+    - name: Adding GitLab Runner repositories
+      shell: curl "https://packages.gitlab.com/install/repositories/runner/gitlab-runner/script.deb.sh" | sudo bash
+
+    - name: Install GitLab Runner package
+      apt:
+        name: gitlab-runner
+      async: 300    # 5 min
+      poll: 30
+
+    - name: Verify if runner is needed
+      stat:
+        path: /etc/gitlab-runner/.registered
+      register: gitlab_runner_needed
+
+    - name: Get a Runner registration token
+      shell: gitlab-rails runner "puts Gitlab::CurrentSettings.runners_registration_token"
+      register: gitlab_runner_token
+      when: not gitlab_runner_needed.stat.exists
+
+    - name: Adding a Runner 
+      shell: gitlab-runner register --non-interactive \
+        --url https://gitlab.mtrag.lan \
+        --registration-token {{ gitlab_runner_token.stdout }} \
+        --executor docker \
+        --docker-image alpine:latest \
+        --docker-dns {{ hostvars[groups['main_srv'][0]]['ansible_host'] }} \
+        --tls-ca-file /etc/gitlab/ssl/gitlab.mtrag.lan.crt
+      when: not gitlab_runner_needed.stat.exists
+
+    - name: Validate the creation of the runner
+      file:
+        path: /etc/gitlab-runner/.registered
+        state: touch
+      when: not gitlab_runner_needed.stat.exists
+    #===================#
+
   handlers:
     - name: Reconfigure GitLab
       command: gitlab-ctl reconfigure
       timeout: 900
     #============#
+
