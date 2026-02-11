@@ -15,6 +15,13 @@
       when: not docker_install.stat.exists 
     #============#
 
+    #== CURL ==#
+    - name: Install prerequisites (curl)
+      apt:
+        name: curl
+        state: present
+    #==========#
+
     #== SWAP ==#
     - name: Check if swapfile exists
       stat:
@@ -53,3 +60,85 @@
         test_command: uptime
       when: not result_swapfile.stat.exists
     #==========#
+
+    #== GITLAB ==#
+    - name: Adding GitLab repositories
+      shell: curl "https://packages.gitlab.com/install/repositories/gitlab/gitlab-ce/script.deb.sh" | sudo bash
+
+    - name: Ensure GitLab config directory exists
+      file:
+        path: /etc/gitlab
+        state: directory
+        mode: '0755'
+
+    - name: Pre-configure GitLab to disable Let's Encrypt
+      copy:
+        content: |
+          external_url 'https://gitlab.mtrag.lan'
+          letsencrypt['enable'] = false
+        dest: /etc/gitlab/gitlab.rb
+        mode: '0600'
+        force: no
+    
+    - name: Create SSL directory for GitLab
+      file:
+        path: /etc/gitlab/ssl
+        state: directory
+        mode: '0755'
+
+    - name: Generate self-signed SSL certificate
+      command: >
+        openssl req -x509 -nodes -days 365 -newkey rsa:2048 \
+        -keyout /etc/gitlab/ssl/gitlab.mtrag.lan.key \
+        -out /etc/gitlab/ssl/gitlab.mtrag.lan.crt \
+        -subj "/CN=gitlab.mtrag.lan" \
+        -addext "subjectAltName=DNS:gitlab.mtrag.lan"
+      args:
+        creates: /etc/gitlab/ssl/gitlab.mtrag.lan.crt
+
+    - name: Set permissions on SSL private key
+      file:
+        path: /etc/gitlab/ssl/gitlab.mtrag.lan.key
+        mode: '0600'
+
+    - name: Install GitLab-CE package
+      apt:
+        name: gitlab-ce
+      environment:
+        EXTERNAL_URL: "https://gitlab.mtrag.lan"
+      async: 1800    # 30 min
+      poll: 60
+    
+    - name: Enable registry GitLab
+      lineinfile:
+        path: /etc/gitlab/gitlab.rb
+        line: "registry_external_url 'https://gitlab.mtrag.lan:5050'"
+        regexp: "^registry_external_url"
+      notify: Reconfigure GitLab
+    
+    - name: Verify is file initial_root_password exists
+      stat:
+        path: /etc/gitlab/initial_root_password
+      register: gitlab_root_pass_file
+
+    - name: Copy Root Initial Password file
+      copy:
+        src: /etc/gitlab/initial_root_password
+        dest: /root/initial_root_password
+        remote_src: yes
+      when: gitlab_root_pass_file.stat.exists
+
+    - name: Get Root Initial Password
+      shell: cat /root/initial_root_password | grep "Password:" | cut -d ":" -f2
+      register: gitlab_passwd
+
+    - name: Show the password
+      debug:
+        msg: "The GitLab Password is: {{ gitlab_passwd.stdout }}"
+    #============#
+
+  handlers:
+    - name: Reconfigure GitLab
+      command: gitlab-ctl reconfigure
+      timeout: 900
+    #============#
