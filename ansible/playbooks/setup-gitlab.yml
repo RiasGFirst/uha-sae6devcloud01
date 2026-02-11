@@ -164,9 +164,39 @@
       when: not gitlab_runner_needed.stat.exists
     #===================#
 
+    #== GET SSL Certificate ==#
+    - name: Download SSL Certificate for later
+      fetch:
+        src: /etc/gitlab/ssl/gitlab.mtrag.lan.crt
+        dest: ../gitlab.mtrag.lan.crt
+        flat: yes
+    #=========================#
+
   handlers:
     - name: Reconfigure GitLab
       command: gitlab-ctl reconfigure
       timeout: 900
     #============#
+
+
+- name: Setup GitLab SSL on all the infrastructure
+  hosts: k3s
+  become: true
+
+  tasks:
+    #== SSL ==#
+    - name: Verify SSL directory
+      file:
+        path: /usr/local/share/ca-certificates
+        state: directory
+        mode: '0755'
+    
+    - name: Copy CRT file
+      copy:
+        src: ../gitlab.mtrag.lan.crt
+        dest: /usr/local/share/ca-certificates/gitlab.mtrag.lan.crt
+    
+    - name: Reload CA-Certificate
+      command: update-ca-certificates
+    #=========#
 

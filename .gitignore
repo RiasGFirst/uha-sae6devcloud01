@@ -43,5 +43,6 @@ terraform.rc
 
 
 inventory.ini
+gitlab.mtrag.lan.crt
 
 # End of https://www.toptal.com/developers/gitignore/api/terraform,ansible
