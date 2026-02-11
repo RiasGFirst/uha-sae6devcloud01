@@ -169,6 +169,29 @@ cd api && python3 addrservice/tornado/server.py --port 8080 --config ./configs/a
 - [x] Conflit systemd-resolved avec BIND9 (doit être désactivé)
 - [x] Commandes named-checkconf et named-checkzone pour validation
 
+### GitLab CE
+- [x] Installation via apt avec EXTERNAL_URL en variable d'environnement
+- [x] Certificat SSL auto-signé avec openssl et SAN (Subject Alternative Name)
+- [x] Configuration gitlab.rb (external_url, letsencrypt, registry)
+- [x] Commande gitlab-ctl reconfigure pour appliquer les changements
+- [x] Fichier initial_root_password pour le mot de passe root initial
+- [x] GitLab Registry sur port 5050
+
+### GitLab Runner
+- [x] Installation via script officiel packages.gitlab.com
+- [x] Registration avec gitlab-runner register --non-interactive
+- [x] Executor docker avec --docker-image et --docker-dns
+- [x] Option --tls-ca-file pour certificats auto-signés
+- [x] Récupération du token via gitlab-rails runner (méthode legacy)
+
+### Ansible (compléments)
+- [x] Module copy avec remote_src: yes pour copier sur la machine distante
+- [x] Module lineinfile avec regexp pour remplacer des lignes existantes
+- [x] async/poll pour les tâches longues (installation GitLab)
+- [x] Handlers et ordre d'exécution (fin du play, problème si échec avant)
+- [x] Pattern idempotence : créer un fichier marqueur + stat + when
+- [x] Différence entre flush_handlers et restart explicite
+
 ---
 
 ## Notes de Session
@@ -227,3 +250,30 @@ cd api && python3 addrservice/tornado/server.py --port 8080 --config ./configs/a
   - Idempotence validée (changed=0 à la 2e exécution)
   - Documentation docs/setup-dns.md créée
   - ansible/README.md mis à jour avec setup-bind9.yml
+
+**2026-02-11** :
+- Issue #15 créée et résolue : Bug BIND9 ne redémarre pas
+  - Problème : handlers s'exécutent à la fin du play, mais play échoue avant
+  - Solution : restart explicite de BIND9 avant la vérification DNS
+  - Concept appris : différence handlers vs restart explicite
+- Issue #14 terminée : Installation GitLab CE
+  - Playbook setup-gitlab.yml créé avec sections :
+    - Vérification Docker (prérequis)
+    - Swap 5GB (fallocate, mkswap, swapon, fstab)
+    - Certificat SSL auto-signé avec SAN
+    - Installation GitLab CE avec async/poll
+    - Configuration Registry Docker (port 5050)
+    - Récupération mot de passe root initial
+    - Installation et registration GitLab Runner
+    - Distribution certificat SSL aux nœuds K3S (fetch + copy + update-ca-certificates)
+  - Documentation créée :
+    - docs/setup-gitlab.md (prérequis, procédure SSL, usage, vérification)
+    - ansible/README.md mis à jour avec setup-gitlab.yml
+  - Concepts appris :
+    - remote_src: yes pour copier fichiers sur machine distante
+    - lineinfile avec regexp pour remplacer lignes
+    - async/poll pour tâches longues
+    - openssl avec -addext pour SAN
+    - gitlab-runner register avec --tls-ca-file
+    - Module fetch pour télécharger des fichiers depuis les hôtes distants
+    - update-ca-certificates pour ajouter des certificats au trust store

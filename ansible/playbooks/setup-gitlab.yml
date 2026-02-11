@@ -1,0 +1,202 @@
+---
+- name: Setup GitLab on the infrastructure
+  hosts: main_srv
+
+  tasks:
+    #== DOCKER ==#
+    - name: Verify if Docker is installed
+      stat:
+        path: /usr/bin/docker
+      register: docker_install
+    
+    - name: Stop installation of runner
+      fail:
+        msg: "Please install docker before installing GitLab runner"
+      when: not docker_install.stat.exists 
+    #============#
+
+    #== CURL ==#
+    - name: Install prerequisites (curl)
+      apt:
+        name: curl
+        state: present
+    #==========#
+
+    #== SWAP ==#
+    - name: Check if swapfile exists
+      stat:
+        path: /swapfile
+      register: result_swapfile
+
+    - name: Create swap file
+      command: fallocate -l 5G /swapfile
+      when: not result_swapfile.stat.exists
+
+    - name: Create the swap
+      command: mkswap /swapfile
+      when: not result_swapfile.stat.exists
+
+    - name: Modify permission for swapfile
+      file:
+        path: /swapfile
+        mode: 0600
+
+    - name: Activate swap
+      command: swapon /swapfile
+      when: not result_swapfile.stat.exists
+
+    - name: Add swap in fstab
+      lineinfile:
+        path: /etc/fstab
+        line: /swapfile none swap sw 0 0
+    #==========#
+
+    #== GITLAB ==#
+    - name: Adding GitLab repositories
+      shell: curl "https://packages.gitlab.com/install/repositories/gitlab/gitlab-ce/script.deb.sh" | sudo bash
+
+    - name: Ensure GitLab config directory exists
+      file:
+        path: /etc/gitlab
+        state: directory
+        mode: '0755'
+
+    - name: Pre-configure GitLab to disable Let's Encrypt
+      copy:
+        content: |
+          external_url 'https://gitlab.mtrag.lan'
+          letsencrypt['enable'] = false
+        dest: /etc/gitlab/gitlab.rb
+        mode: '0600'
+        force: no
+    
+    - name: Create SSL directory for GitLab
+      file:
+        path: /etc/gitlab/ssl
+        state: directory
+        mode: '0755'
+
+    - name: Generate self-signed SSL certificate
+      command: >
+        openssl req -x509 -nodes -days 365 -newkey rsa:2048 \
+        -keyout /etc/gitlab/ssl/gitlab.mtrag.lan.key \
+        -out /etc/gitlab/ssl/gitlab.mtrag.lan.crt \
+        -subj "/CN=gitlab.mtrag.lan" \
+        -addext "subjectAltName=DNS:gitlab.mtrag.lan"
+      args:
+        creates: /etc/gitlab/ssl/gitlab.mtrag.lan.crt
+
+    - name: Set permissions on SSL private key
+      file:
+        path: /etc/gitlab/ssl/gitlab.mtrag.lan.key
+        mode: '0600'
+
+    - name: Install GitLab-CE package
+      apt:
+        name: gitlab-ce
+      environment:
+        EXTERNAL_URL: "https://gitlab.mtrag.lan"
+      async: 1800    # 30 min
+      poll: 60
+    
+    - name: Enable registry GitLab
+      lineinfile:
+        path: /etc/gitlab/gitlab.rb
+        line: "registry_external_url 'https://gitlab.mtrag.lan:5050'"
+        regexp: "^registry_external_url"
+      notify: Reconfigure GitLab
+    
+    - name: Verify is file initial_root_password exists
+      stat:
+        path: /etc/gitlab/initial_root_password
+      register: gitlab_root_pass_file
+
+    - name: Copy Root Initial Password file
+      copy:
+        src: /etc/gitlab/initial_root_password
+        dest: /root/initial_root_password
+        remote_src: yes
+      when: gitlab_root_pass_file.stat.exists
+
+    - name: Get Root Initial Password
+      shell: cat /root/initial_root_password | grep "Password:" | cut -d ":" -f2
+      register: gitlab_passwd
+
+    - name: Show the password
+      debug:
+        msg: "The GitLab Password is: {{ gitlab_passwd.stdout }}"
+    #============#
+
+    #== GITLAB RUNNER ==#  
+    - name: Adding GitLab Runner repositories
+      shell: curl "https://packages.gitlab.com/install/repositories/runner/gitlab-runner/script.deb.sh" | sudo bash
+
+    - name: Install GitLab Runner package
+      apt:
+        name: gitlab-runner
+      async: 300    # 5 min
+      poll: 30
+
+    - name: Verify if runner is needed
+      stat:
+        path: /etc/gitlab-runner/.registered
+      register: gitlab_runner_needed
+
+    - name: Get a Runner registration token
+      shell: gitlab-rails runner "puts Gitlab::CurrentSettings.runners_registration_token"
+      register: gitlab_runner_token
+      when: not gitlab_runner_needed.stat.exists
+
+    - name: Adding a Runner 
+      shell: gitlab-runner register --non-interactive \
+        --url https://gitlab.mtrag.lan \
+        --registration-token {{ gitlab_runner_token.stdout }} \
+        --executor docker \
+        --docker-image alpine:latest \
+        --docker-dns {{ hostvars[groups['main_srv'][0]]['ansible_host'] }} \
+        --tls-ca-file /etc/gitlab/ssl/gitlab.mtrag.lan.crt
+      when: not gitlab_runner_needed.stat.exists
+
+    - name: Validate the creation of the runner
+      file:
+        path: /etc/gitlab-runner/.registered
+        state: touch
+      when: not gitlab_runner_needed.stat.exists
+    #===================#
+
+    #== GET SSL Certificate ==#
+    - name: Download SSL Certificate for later
+      fetch:
+        src: /etc/gitlab/ssl/gitlab.mtrag.lan.crt
+        dest: ../gitlab.mtrag.lan.crt
+        flat: yes
+    #=========================#
+
+  handlers:
+    - name: Reconfigure GitLab
+      command: gitlab-ctl reconfigure
+      timeout: 900
+    #============#
+
+
+- name: Setup GitLab SSL on all the infrastructure
+  hosts: k3s
+  become: true
+
+  tasks:
+    #== SSL ==#
+    - name: Verify SSL directory
+      file:
+        path: /usr/local/share/ca-certificates
+        state: directory
+        mode: '0755'
+    
+    - name: Copy CRT file
+      copy:
+        src: ../gitlab.mtrag.lan.crt
+        dest: /usr/local/share/ca-certificates/gitlab.mtrag.lan.crt
+    
+    - name: Reload CA-Certificate
+      command: update-ca-certificates
+    #=========#
+
