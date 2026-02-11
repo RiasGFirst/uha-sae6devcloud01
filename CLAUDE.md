@@ -256,7 +256,7 @@ cd api && python3 addrservice/tornado/server.py --port 8080 --config ./configs/a
   - Problème : handlers s'exécutent à la fin du play, mais play échoue avant
   - Solution : restart explicite de BIND9 avant la vérification DNS
   - Concept appris : différence handlers vs restart explicite
-- Issue #14 en cours : Installation GitLab CE
+- Issue #14 terminée : Installation GitLab CE
   - Playbook setup-gitlab.yml créé avec sections :
     - Vérification Docker (prérequis)
     - Swap 5GB (fallocate, mkswap, swapon, fstab)
@@ -265,10 +265,15 @@ cd api && python3 addrservice/tornado/server.py --port 8080 --config ./configs/a
     - Configuration Registry Docker (port 5050)
     - Récupération mot de passe root initial
     - Installation et registration GitLab Runner
+    - Distribution certificat SSL aux nœuds K3S (fetch + copy + update-ca-certificates)
+  - Documentation créée :
+    - docs/setup-gitlab.md (prérequis, procédure SSL, usage, vérification)
+    - ansible/README.md mis à jour avec setup-gitlab.yml
   - Concepts appris :
     - remote_src: yes pour copier fichiers sur machine distante
     - lineinfile avec regexp pour remplacer lignes
     - async/poll pour tâches longues
     - openssl avec -addext pour SAN
     - gitlab-runner register avec --tls-ca-file
-  - Prochaine étape : test du playbook + distribution certificat SSL
+    - Module fetch pour télécharger des fichiers depuis les hôtes distants
+    - update-ca-certificates pour ajouter des certificats au trust store
