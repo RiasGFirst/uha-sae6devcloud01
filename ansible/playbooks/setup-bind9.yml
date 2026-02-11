@@ -18,19 +18,16 @@
       template:
         src: ../templates/named.conf.local.j2
         dest: /etc/bind/named.conf.local
-      notify: Restart Bind9
     
     - name: Creating db.{{ domain }} file
       template:
         src: ../templates/db.zone.j2
         dest: /etc/bind/db.{{ domain }}
-      notify: Restart Bind9
 
     - name: Creating named.conf.options file
       template:
         src: ../templates/named.conf.options.j2
         dest: /etc/bind/named.conf.options
-      notify: Restart Bind9
     
     - name: Check Bind9 config
       command: named-checkconf
@@ -39,10 +36,11 @@
     - name: Check Bind9 zone
       command: named-checkzone {{ domain }} /etc/bind/db.{{ domain }}
       changed_when: false
-
-    - name: Enable Bind9 service
+    
+    - name: Restart and Enable Bind9
       service:
         name: bind9
+        state: restarted
         enabled: yes
 
     - name: Stop and Disable systemd-resolved
@@ -61,12 +59,6 @@
     - name: Verify DNS Resolv
       command: nslookup ns.{{ domain }}
       changed_when: false
-
-  handlers:
-    - name: Restart Bind9
-      service:
-        name: bind9
-        state: restarted
 
 
 - name: Initialize DNS on all the infrastructure
