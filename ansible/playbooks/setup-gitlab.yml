@@ -1,0 +1,55 @@
+---
+- name: Setup GitLab on the infrastructure
+  hosts: main_srv
+
+  tasks:
+    #== DOCKER ==#
+    - name: Verify if Docker is installed
+      stat:
+        path: /usr/bin/docker
+      register: docker_install
+    
+    - name: Stop installation of runner
+      fail:
+        msg: "Please install docker before installing GitLab runner"
+      when: not docker_install.stat.exists 
+    #============#
+
+    #== SWAP ==#
+    - name: Check if swapfile exists
+      stat:
+        path: /swapfile
+      register: result_swapfile
+
+    - name: Create swap file
+      command: fallocate -l 5G /swapfile
+      when: not result_swapfile.stat.exists
+
+    - name: Create the swap
+      command: mkswap /swapfile
+      when: not result_swapfile.stat.exists
+
+    - name: Modify permission for swapfile
+      file:
+        path: /swapfile
+        mode: 0600
+
+    - name: Activate swap
+      command: swapon /swapfile
+      when: not result_swapfile.stat.exists
+
+    - name: Add swap in fstab
+      lineinfile:
+        path: /etc/fstab
+        line: /swapfile none swap sw 0 0
+    
+    - name: Reboot the machine
+      reboot:
+        msg: "Reboot by Ansible after adding swap"
+        connect_timeout: 5
+        reboot_timeout: 600
+        pre_reboot_delay: 0
+        post_reboot_delay: 30
+        test_command: uptime
+      when: not result_swapfile.stat.exists
+    #==========#
