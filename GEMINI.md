@@ -1,0 +1,297 @@
+# GEMINI.md - Contexte du Projet SAE 6 DevCloud
+
+*Ce fichier est maintenu par Gemini, votre mentor socratique, pour suivre l'avancement du projet et les concepts que vous maîtrisez.*
+
+## Description du Projet
+
+Projet d'infrastructure universitaire (SAE 6) combinant :
+- Une **API microservice** Python (Address Book Service)
+- Une **infrastructure complète** de déploiement en production sur Kubernetes
+
+**Objectif pédagogique** : Mettre en place une infrastructure complète avec GitLab et un cluster Kubernetes prêt pour la production.
+
+---
+
+## Architecture Globale
+
+| Composant | Technologie | Rôle |
+|-----------|------------|------|
+| Hyperviseur | ProxMox | Virtualisation des 4 VMs |
+| Provisionneur | Terraform | Création et configuration des VMs |
+| Configurateur | Ansible | Configuration des serveurs |
+| Orchestrateur | Kubernetes (K3S) | Déploiement des applications |
+| Registre | GitLab Registry | Stockage des images Docker |
+| API | Python Tornado | Service d'adresses |
+
+### VMs déployées :
+- `uha-gitlab` : GitLab + DNS + Registry
+- `uha-k3s-master` : Noeud maître Kubernetes
+- `uha-k3s-worker1` : Noeud worker Kubernetes
+- `uha-k3s-worker2` : Noeud worker Kubernetes
+
+---
+
+## Structure du Projet
+
+```
+/
+├── ansible/          # Configuration Ansible (à compléter)
+├── api/              # API Address Book (Python/Tornado)
+│   ├── addrservice/  # Code source principal
+│   ├── configs/      # Configuration YAML
+│   ├── data/         # Données de test
+│   ├── schema/       # JSON Schema de validation
+│   └── tests/        # Tests unitaires et intégration
+├── kubernetes/       # Manifests K8s (à compléter)
+├── terraform/        # Infrastructure as Code (à compléter)
+└── docs/             # Documentation technique
+```
+
+---
+
+## Technologies Utilisées
+
+### Backend (API)
+- Python 3 avec Tornado (async/await)
+- aiohttp, PyYAML, jsonschema
+- Logging canonique (logfmt)
+
+### Quality Assurance
+- mypy (type checking)
+- flake8 (linting)
+- coverage + unittest
+
+### Infrastructure
+- Terraform, Ansible, Kubernetes (K3S), Docker, ProxMox
+
+---
+
+## Commandes Utiles
+
+```bash
+# API - Démarrage serveur
+cd api && python3 addrservice/tornado/server.py --port 8080 --config ./configs/addressbook-local.yaml --debug
+
+# QA
+./run.py lint        # flake8
+./run.py typecheck   # mypy
+./run.py test        # tous les tests
+```
+
+---
+
+## Conventions Git
+
+- Branche principale : `main`
+- Format des commits : `type: description #issue`
+- Types : `feat`, `fix`, `docs`, `refactor`, `test`, `chore`
+
+---
+
+## Etat d'Avancement
+
+### Fait
+- [x] Structure des dossiers du projet
+- [x] API Address Book complète (code source)
+- [x] Documentation API (README_API.md)
+- [x] Tests unitaires et d'intégration
+- [x] README pour chaque module
+- [x] Documentation setup ProxMox
+- [x] Dockerfile pour l'API
+- [x] Configuration Terraform
+- [x] Structure Ansible (ansible.cfg, inventaire)
+- [x] Playbooks Ansible
+
+### A faire
+- [ ] Manifests Kubernetes
+- [ ] CI/CD GitLab
+
+---
+
+## Concepts Acquis par l'Utilisateur
+
+*(Section mise à jour par le mentor après vérification)*
+
+### ProxMox
+- [x] Installation et configuration de base
+- [x] Gestion des repositories (entreprise vs no-subscription)
+- [x] Création de rôles avec privilèges spécifiques (principe du moindre privilège)
+- [x] Création d'utilisateurs et assignation de rôles (ACL)
+- [x] Création de templates VM avec cloud-init
+- [x] Utilisation de libguestfs-tools pour personnaliser les images cloud
+- [x] Configuration qemu-guest-agent
+
+### Terraform
+- [x] Expérience préalable (init/plan/apply)
+- [x] Provider Proxmox (telmate/proxmox)
+- [x] Ressources avec for_each et maps
+- [x] Variables avec types complexes (map of objects)
+- [x] Gestion des secrets (sensitive, .gitignore sur tfvars)
+- [x] templatefile() pour génération dynamique
+- [x] local_file pour écrire des fichiers (inventaire Ansible)
+- [x] Outputs pour exposer des valeurs
+- [x] Lock file (.terraform.lock.hcl) et reproductibilité
+- [x] Injection de clés SSH via cloud-init (sshkeys)
+- [x] Lecture du plan Terraform (symboles ~, -/+, +, -)
+
+### Ansible
+- [x] Structure de base (ansible.cfg, inventory.ini, playbooks/, templates/)
+- [x] Configuration ansible.cfg (inventory, host_key_checking, interpreter_python)
+- [x] Directive private_key_file pour authentification SSH par clé
+- [x] Section [privilege_escalation] et become
+- [x] Inventaire INI avec groupes et variables [group:vars]
+- [x] Commande ansible-config pour explorer les options
+- [x] Module ping pour tester la connectivité
+- [x] Structure d'un playbook (name, hosts, tasks)
+- [x] Module apt (update_cache, upgrade, autoremove, purge, clean)
+- [x] Module stat + register pour vérifier l'existence d'un fichier
+- [x] Module reboot avec conditions (when)
+- [x] Module command pour exécuter des commandes shell
+- [x] Option --limit pour cibler un host spécifique
+- [x] Commande find avec -atime/-amin pour nettoyage sélectif
+- [x] Module shell vs command (shell pour pipes/redirections, command par défaut)
+- [x] Module service (state, enabled)
+- [x] Paramètre creates pour idempotence avec shell/command
+- [x] Concept d'idempotence (changed=0 sur seconde exécution)
+- [x] Module template pour déployer des fichiers Jinja2
+- [x] Templates Jinja2 (fichiers .j2, syntaxe {{ }} et {% %})
+- [x] Variable group_names pour conditionnel selon les groupes
+- [x] Directive {% set %} pour définir des variables dans le template
+- [x] Filtres Jinja2 : upper, format (syntaxe printf %-Xs)
+- [x] Variable ansible_facts pour accéder aux facts (nouvelle syntaxe)
+- [x] Handlers avec notify pour redémarrage conditionnel de services
+- [x] Multiple plays dans un seul playbook (hosts différents)
+- [x] hostvars et groups pour accéder aux variables d'autres hosts
+- [x] Module copy avec paramètre content pour créer des fichiers inline
+
+### DNS / BIND9
+- [x] Structure BIND9 (named.conf.local, named.conf.options, db.zone)
+- [x] Enregistrements DNS : SOA, NS, A, CNAME
+- [x] Forwarders DNS pour résolution externe
+- [x] Conflit systemd-resolved avec BIND9 (doit être désactivé)
+- [x] Commandes named-checkconf et named-checkzone pour validation
+
+### GitLab CE
+- [x] Installation via apt avec EXTERNAL_URL en variable d'environnement
+- [x] Certificat SSL auto-signé avec openssl et SAN (Subject Alternative Name)
+- [x] Configuration gitlab.rb (external_url, letsencrypt, registry)
+- [x] Commande gitlab-ctl reconfigure pour appliquer les changements
+- [x] Fichier initial_root_password pour le mot de passe root initial
+- [x] GitLab Registry sur port 5050
+
+### GitLab Runner
+- [x] Installation via script officiel packages.gitlab.com
+- [x] Registration avec gitlab-runner register --non-interactive
+- [x] Executor docker avec --docker-image et --docker-dns
+- [x] Option --tls-ca-file pour certificats auto-signés
+- [x] Récupération du token via gitlab-rails runner (méthode legacy)
+
+### Ansible (compléments)
+- [x] Module copy avec remote_src: yes pour copier sur la machine distante
+- [x] Module lineinfile avec regexp pour remplacer des lignes existantes
+- [x] async/poll pour les tâches longues (installation GitLab)
+- [x] Handlers et ordre d'exécution (fin du play, problème si échec avant)
+- [x] Pattern idempotence : créer un fichier marqueur + stat + when
+- [x] Différence entre flush_handlers et restart explicite
+
+### Docker
+- [x] Image de base slim (python:3.8-slim) pour réduire la taille
+- [x] Instructions de base : FROM, WORKDIR, EXPOSE, COPY, RUN, CMD
+- [x] Utilisateur non-root avec adduser et instruction USER
+- [x] Optimisation des layers (ordre COPY requirements.txt → pip install → COPY code)
+- [x] Option --no-cache-dir avec pip pour réduire la taille de l'image
+- [x] Fichier .dockerignore pour exclure fichiers du build
+- [x] Exclusion __pycache__/ et fichiers de test/documentation
+
+---
+
+## Notes de Session
+
+*(Historique des sessions de mentorat)*
+
+**2026-02-09** :
+- Création du fichier CLAUDE.md
+- Configuration ProxMox complète : utilisateur terraform@pve, rôle TerraformProv, template Ubuntu 24.04 (ID 9000)
+- Documentation rédigée dans docs/setup-proxmox.md
+- Configuration Terraform complète : 4 VMs (gitlab, k3s-master, 2 workers)
+- Génération automatique de l'inventaire Ansible via local_file
+- terraform apply réussi, VMs déployées
+- Documentation terraform/README.md complétée (prérequis, variables, usage, outputs)
+- Prochaine étape : playbooks Ansible
+
+**2026-02-10** :
+- Réflexion sur la sécurisation des credentials Ansible (vault vs clés SSH)
+- Issue #10 : Injection de clés SSH via Terraform/cloud-init
+  - Génération paire de clés ED25519
+  - Variable sshkey dans Terraform
+  - Test de connexion SSH sans mot de passe validé
+  - Documentation terraform.tfvars.example créée
+- Structure Ansible complétée :
+  - ansible.cfg avec private_key_file et privilege_escalation
+  - Inventaire généré par Terraform (sans mot de passe)
+  - Test ansible ping réussi sur les 4 VMs
+- Playbook update-servers.yml créé et testé :
+  - apt update/upgrade avec cache_valid_time
+  - Reboot conditionnel si /var/run/reboot-required existe
+- Playbook cleanup.yml créé et testé :
+  - Nettoyage cache apt et autoremove
+  - Rotation logs journalctl (vacuum-time)
+  - Suppression fichiers temporaires (find -amin)
+- Playbook install-docker.yml créé et testé :
+  - Installation via script officiel get.docker.com
+  - Module shell avec pipe (curl | bash)
+  - Paramètre creates pour idempotence
+  - Module service pour démarrage automatique
+  - Déployé sur les 4 VMs, idempotence validée
+- Playbook setup-motd.yml créé et testé :
+  - Template Jinja2 avec variables dynamiques
+  - Conditionnels {% if %} avec group_names
+  - Filtres format() pour alignement printf
+  - MOTD personnalisé par type de serveur (Main Server vs K3S Node)
+  - Déployé sur les 4 VMs
+- Issue #5 terminée : tous les playbooks Ansible créés
+- Issue #6 terminée : DNS local avec BIND9
+  - Templates Jinja2 créés : db.zone.j2, named.conf.local.j2, named.conf.options.j2
+  - Playbook setup-bind9.yml avec 2 plays :
+    - Play 1 (main_srv) : Installation et configuration serveur BIND9
+    - Play 2 (k3s) : Configuration clients DNS
+  - Handlers pour redémarrage conditionnel de BIND9
+  - Accès dynamique aux IPs via hostvars[groups['main_srv'][0]]['ansible_host']
+  - systemd-resolved désactivé sur toutes les VMs
+  - Idempotence validée (changed=0 à la 2e exécution)
+  - Documentation docs/setup-dns.md créée
+  - ansible/README.md mis à jour avec setup-bind9.yml
+
+**2026-02-11** :
+- Issue #15 créée et résolue : Bug BIND9 ne redémarre pas
+  - Problème : handlers s'exécutent à la fin du play, mais play échoue avant
+  - Solution : restart explicite de BIND9 avant la vérification DNS
+  - Concept appris : différence handlers vs restart explicite
+- Issue #14 terminée : Installation GitLab CE
+  - Playbook setup-gitlab.yml créé avec sections :
+    - Vérification Docker (prérequis)
+    - Swap 5GB (fallocate, mkswap, swapon, fstab)
+    - Certificat SSL auto-signé avec SAN
+    - Installation GitLab CE avec async/poll
+    - Configuration Registry Docker (port 5050)
+    - Récupération mot de passe root initial
+    - Installation et registration GitLab Runner
+    - Distribution certificat SSL aux nœuds K3S (fetch + copy + update-ca-certificates)
+  - Documentation créée :
+    - docs/setup-gitlab.md (prérequis, procédure SSL, usage, vérification)
+    - ansible/README.md mis à jour avec setup-gitlab.yml
+  - Concepts appris :
+    - remote_src: yes pour copier fichiers sur machine distante
+    - lineinfile avec regexp pour remplacer lignes
+    - async/poll pour tâches longues
+    - openssl avec -addext pour SAN
+    - gitlab-runner register avec --tls-ca-file
+    - Module fetch pour télécharger des fichiers depuis les hôtes distants
+    - update-ca-certificates pour ajouter des certificats au trust store
+- Issue #18 terminée : Dockerfile pour l'API
+  - Dockerfile créé avec python:3.8-slim
+  - Utilisateur non-root (appuser)
+  - Optimisation layers (pip install avant COPY du code)
+  - .dockerignore configuré (tests, docs, __pycache__)
+- Issue #20 terminée : Amélioration de l'inventaire Ansible
+  - Amélioration de l'output généré par Terraform

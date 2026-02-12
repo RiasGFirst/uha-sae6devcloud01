@@ -97,7 +97,7 @@ cd api && python3 addrservice/tornado/server.py --port 8080 --config ./configs/a
 - [x] Documentation setup ProxMox
 
 ### A faire
-- [ ] Dockerfile pour l'API
+- [x] Dockerfile pour l'API
 - [x] Configuration Terraform
 - [x] Structure Ansible (ansible.cfg, inventaire)
 - [x] Playbooks Ansible
@@ -192,6 +192,15 @@ cd api && python3 addrservice/tornado/server.py --port 8080 --config ./configs/a
 - [x] Pattern idempotence : créer un fichier marqueur + stat + when
 - [x] Différence entre flush_handlers et restart explicite
 
+### Docker
+- [x] Image de base slim (python:3.8-slim) pour réduire la taille
+- [x] Instructions de base : FROM, WORKDIR, EXPOSE, COPY, RUN, CMD
+- [x] Utilisateur non-root avec adduser et instruction USER
+- [x] Optimisation des layers (ordre COPY requirements.txt → pip install → COPY code)
+- [x] Option --no-cache-dir avec pip pour réduire la taille de l'image
+- [x] Fichier .dockerignore pour exclure fichiers du build
+- [x] Exclusion __pycache__/ et fichiers de test/documentation
+
 ---
 
 ## Notes de Session
@@ -277,3 +286,10 @@ cd api && python3 addrservice/tornado/server.py --port 8080 --config ./configs/a
     - gitlab-runner register avec --tls-ca-file
     - Module fetch pour télécharger des fichiers depuis les hôtes distants
     - update-ca-certificates pour ajouter des certificats au trust store
+- Issue #18 terminée : Dockerfile pour l'API
+  - Dockerfile créé avec python:3.8-slim
+  - Utilisateur non-root (appuser)
+  - Optimisation layers (pip install avant COPY du code)
+  - .dockerignore configuré (tests, docs, __pycache__)
+- Issue #20 terminée : Amélioration de l'inventaire Ansible
+  - Amélioration de l'output généré par Terraform
