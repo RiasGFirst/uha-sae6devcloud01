@@ -79,3 +79,17 @@
       shell: kubectl get nodes --kubeconfig ../config/k3s.yaml
       delegate_to: localhost
       become: no
+
+
+- name: Configurate the cluster
+  hosts: localhost
+  connection: local
+  become: no
+
+  tasks:
+    - name: Create Label for Master
+      shell: kubectl label --overwrite nodes uha-k3s-master node-role.kubernetes.io/master=true --kubeconfig ../config/k3s.yaml
+    
+    - name: Create Label for Workers
+      shell: kubectl label --overwrite nodes {{ item }} node-role.kubernetes.io/worker=true --kubeconfig ../config/k3s.yaml
+      loop: "{{ groups['k3s_worker'] }}"
