@@ -1,0 +1,61 @@
+---
+- name: Setup the needed repository on Gitlab
+  hosts: main_srv
+  become: true
+
+  tasks:
+    - name: Check if SSH Key already exists
+      command: |
+        gitlab-rails runner "user = User.find_by(username: 'root'); puts user.keys.pluck(:title).include?('Ansible SSH Key').inspect"
+      register: gitlab_sshkey_exist
+
+    - name: Set SSH Key for the root user on GitLab
+      shell: |
+        gitlab-rails runner "user = User.find_by(username: 'root'); user.keys.create!(title: 'Ansible SSH Key', key: 'ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIJNUqx/Ija/JCKimMOZexzEbtVfwPUOhN7QLYeTrMCdk gitlab.mtrag.lan')"
+      when: gitlab_sshkey_exist.stdout == "false"
+    
+    - name: Check if repository already exists
+      shell: |
+        gitlab-rails runner "puts Project.find_by(name: 'api-xhz7q').present?.inspect"
+      register: gitlab_repo_exist
+
+    - name: Create the repository
+      shell: |
+        gitlab-rails runner "user = User.find_by(username: 'root'); Projects::CreateService.new(user, { name: 'api-xhz7q', visibility_level: 0 }).execute"
+      when: gitlab_repo_exist.stdout == "false"
+    
+    - name: Check if GitLab repository is empty
+      shell: |
+        gitlab-rails runner "puts Project.find_by(name: 'api-xhz7q').empty_repo?.inspect"
+      register: gitlab_repo_empty
+
+
+- name: Push to Gitlab
+  hosts: localhost
+  connection: local
+  become: no
+
+  tasks:
+    - name: Check if local clone exists
+      stat:
+        path: /tmp/api-xhz7q/
+      register: repo_gitlab
+
+    - name: Setup the repo in local
+      shell: |
+        git clone git@gitlab.mtrag.lan:root/api-xhz7q.git /tmp/api-xhz7q
+
+        cp -r {{ playbook_dir }}/../../api/* /tmp/api-xhz7q/
+        cp {{ playbook_dir }}/../../api/.gitignore /tmp/api-xhz7q/
+        cp {{ playbook_dir }}/../../api/.dockerignore /tmp/api-xhz7q/
+
+        cd /tmp/api-xhz7q/
+        git add .
+        git diff --cached --quiet || git commit -m "chore: initial commit"
+        git push -u origin master
+      when: not repo_gitlab.stat.exists and hostvars[groups['main_srv'][0]]['gitlab_repo_empty'].stdout == "true"
+
+    - name: Delete local repository
+      file:
+        path: /tmp/api-xhz7q
+        state: absent
