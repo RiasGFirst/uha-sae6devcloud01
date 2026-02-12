@@ -3,6 +3,11 @@
   hosts: k3s_master
 
   tasks:
+    - name: Install curl
+      apt:
+        name: curl
+        state: present
+
     - name: Verify if k3s is already install
       stat:
         path: /usr/local/bin/k3s
@@ -38,6 +43,39 @@
       become: no
     
     - name: Verify if the K3S Master is Ready
+      shell: kubectl get nodes --kubeconfig ../config/k3s.yaml
+      delegate_to: localhost
+      become: no
+
+
+- name: Setup K3S Worker on the infrastructure
+  hosts: k3s_worker
+
+  tasks:
+    - name: Install curl
+      apt:
+        name: curl
+        state: present
+
+    - name: Verify if k3s is already install
+      stat:
+        path: /usr/local/bin/k3s
+      register: k3s_w_install
+    
+    - name: Install k3s in worker mode
+      environment:
+        K3S_TOKEN: "{{ hostvars['uha-k3s-master']['k3s_token'].stdout }}"
+        K3S_URL: "https://uha-k3s-master.mtrag.lan:6443"
+        K3S_NODE_NAME: "{{ inventory_hostname }}"
+      shell: curl -sfL https://get.k3s.io | sh -s -
+      when: not k3s_w_install.stat.exists
+
+    - name: Wait 60 seconds
+      pause:
+        seconds: 60
+      when: not k3s_w_install.stat.exists
+    
+    - name: Verify if all K3S Nodes are Ready
       shell: kubectl get nodes --kubeconfig ../config/k3s.yaml
       delegate_to: localhost
       become: no
