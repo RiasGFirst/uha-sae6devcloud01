@@ -1,0 +1,113 @@
+---
+- name: Setup K3S on the infrastructure
+  hosts: k3s_master
+
+  tasks:
+    - name: Install curl
+      apt:
+        name: curl
+        state: present
+
+    - name: Verify if k3s is already install
+      stat:
+        path: /usr/local/bin/k3s
+      register: k3s_install
+    
+    - name: Install k3s in server mode
+      environment:
+        K3S_KUBECONFIG_MODE: "644"
+      shell: curl -sfL https://get.k3s.io | sh -s - server --tls-san uha-k3s-master.mtrag.lan
+      when: not k3s_install.stat.exists
+    
+    - name: Wait 60 seconds
+      pause:
+        seconds: 60
+      when: not k3s_install.stat.exists
+    
+    - name: Get the Node Worker Token
+      command: cat /var/lib/rancher/k3s/server/node-token
+      register: k3s_token
+    
+    - name: Download the kubeconfig
+      fetch:
+        src: /etc/rancher/k3s/k3s.yaml
+        dest: ../config/k3s.yaml
+        flat: yes
+    
+    - name: Modify IP of the master in the kubeconfig
+      replace:
+        path: ../config/k3s.yaml
+        regexp: '127\.0\.0\.1'
+        replace: 'uha-k3s-master.mtrag.lan'
+      delegate_to: localhost
+      become: no
+    
+    - name: Verify if the K3S Master is Ready
+      shell: kubectl get nodes --kubeconfig ../config/k3s.yaml
+      delegate_to: localhost
+      become: no
+
+
+- name: Setup K3S Worker on the infrastructure
+  hosts: k3s_worker
+
+  tasks:
+    - name: Install curl
+      apt:
+        name: curl
+        state: present
+
+    - name: Verify if k3s is already install
+      stat:
+        path: /usr/local/bin/k3s
+      register: k3s_w_install
+    
+    - name: Install k3s in worker mode
+      environment:
+        K3S_TOKEN: "{{ hostvars['uha-k3s-master']['k3s_token'].stdout }}"
+        K3S_URL: "https://uha-k3s-master.mtrag.lan:6443"
+        K3S_NODE_NAME: "{{ inventory_hostname }}"
+      shell: curl -sfL https://get.k3s.io | sh -s -
+      when: not k3s_w_install.stat.exists
+
+    - name: Wait 60 seconds
+      pause:
+        seconds: 60
+      when: not k3s_w_install.stat.exists
+    
+    - name: Verify if all K3S Nodes are Ready
+      shell: kubectl get nodes --kubeconfig ../config/k3s.yaml
+      delegate_to: localhost
+      become: no
+
+
+- name: Configurate the cluster
+  hosts: localhost
+  connection: local
+  become: no
+
+  tasks:
+    - name: Create Label for Master
+      command: kubectl label --overwrite nodes uha-k3s-master node-role.kubernetes.io/master=true --kubeconfig ../config/k3s.yaml
+    
+    - name: Create Label for Workers
+      command: kubectl label --overwrite nodes {{ item }} node-role.kubernetes.io/worker=true --kubeconfig ../config/k3s.yaml
+      loop: "{{ groups['k3s_worker'] }}"
+
+    - name: Deploy a test Nginx
+      command: kubectl apply -f {{ playbook_dir }}/../../kubernetes/nginx-test.yml --kubeconfig ../config/k3s.yaml
+
+    - name: Verify if all pods has been deploy
+      command: kubectl rollout status deployment/nginx-test --kubeconfig ../config/k3s.yaml
+    
+    - name: Delete the test nginx app
+      command: kubectl delete -f {{ playbook_dir }}/../../kubernetes/nginx-test.yml --kubeconfig ../config/k3s.yaml
+    
+    - name: Encode K3S kubeconfig in Base64
+      command: base64 -w 0 ../config/k3s.yaml
+      register: k3s_cubeconfig_encoded
+
+    - name: Create a kubeconfig file encoded
+      copy:
+        content: "{{ k3s_cubeconfig_encoded.stdout }}"
+        dest: "{{ playbook_dir }}/../config/kubeconfig.base64"

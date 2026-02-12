@@ -45,6 +45,7 @@ become = true
 | install-docker.yml | Playbook pour installer Docker | all |
 | setup-bind9.yml | Playbook pour installer le service Bind9 et configurer les clients DNS | main_srv + k3s |
 | setup-gitlab.yml | Playbook pour installer et configurer GitLab et GitLab Runner ainsi que la copie du SSL sur les serveurs K3S | main_srv + k3s |
+| setup-k3s.yml | Playbook pour creer et mettre en place le cluster K3S | k3s + localhost |
 
 ## Usage
 
@@ -55,5 +56,6 @@ ansible-playbook playbooks/setup-motd.yml
 ansible-playbook playbooks/install-docker.yml
 ansible-playbook playbooks/setup-bind9.yml
 ansible-playbook playbooks/setup-gitlab.yml
+ansible-playbook playbooks/setup-k3s.yml
 ansible-playbook playbooks/cleanup.yml
 ```

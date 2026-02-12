@@ -97,7 +97,7 @@ cd api && python3 addrservice/tornado/server.py --port 8080 --config ./configs/a
 - [x] Documentation setup ProxMox
 
 ### A faire
-- [ ] Dockerfile pour l'API
+- [x] Dockerfile pour l'API
 - [x] Configuration Terraform
 - [x] Structure Ansible (ansible.cfg, inventaire)
 - [x] Playbooks Ansible
@@ -192,6 +192,24 @@ cd api && python3 addrservice/tornado/server.py --port 8080 --config ./configs/a
 - [x] Pattern idempotence : créer un fichier marqueur + stat + when
 - [x] Différence entre flush_handlers et restart explicite
 
+### Docker
+- [x] Image de base slim (python:3.8-slim) pour réduire la taille
+- [x] Instructions de base : FROM, WORKDIR, EXPOSE, COPY, RUN, CMD
+- [x] Utilisateur non-root avec adduser et instruction USER
+- [x] Optimisation des layers (ordre COPY requirements.txt → pip install → COPY code)
+- [x] Option --no-cache-dir avec pip pour réduire la taille de l'image
+- [x] Fichier .dockerignore pour exclure fichiers du build
+- [x] Exclusion __pycache__/ et fichiers de test/documentation
+
+### Kubernetes (K3S)
+- [x] Architecture cluster : 1 master (server) + 2 workers (agents)
+- [x] Installation K3S via script officiel get.k3s.io
+- [x] Token de jointure : /var/lib/rancher/k3s/server/node-token
+- [x] Kubeconfig : /etc/rancher/k3s/k3s.yaml
+- [x] Variable KUBECONFIG pour éviter --kubeconfig à chaque commande
+- [x] Commandes kubectl : get nodes, get pods, get deploy, logs
+- [x] Labels des nodes (master/worker)
+
 ---
 
 ## Notes de Session
@@ -277,3 +295,21 @@ cd api && python3 addrservice/tornado/server.py --port 8080 --config ./configs/a
     - gitlab-runner register avec --tls-ca-file
     - Module fetch pour télécharger des fichiers depuis les hôtes distants
     - update-ca-certificates pour ajouter des certificats au trust store
+- Issue #18 terminée : Dockerfile pour l'API
+  - Dockerfile créé avec python:3.8-slim
+  - Utilisateur non-root (appuser)
+  - Optimisation layers (pip install avant COPY du code)
+  - .dockerignore configuré (tests, docs, __pycache__)
+- Issue #20 terminée : Amélioration de l'inventaire Ansible
+  - Amélioration de l'output généré par Terraform
+
+**2026-02-12** :
+- Issue #22 terminée : Installation cluster K3S
+  - Playbook setup-k3s.yml créé
+  - Installation K3S master (server) et 2 workers (agents)
+  - Récupération token et kubeconfig
+  - Labels des nodes configurés
+  - Test de communication inter-nodes validé
+  - Documentation créée :
+    - docs/setup-k3s.md (architecture, prérequis, usage, commandes kubectl)
+    - ansible/README.md mis à jour avec setup-k3s.yml
