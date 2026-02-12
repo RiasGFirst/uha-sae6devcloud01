@@ -45,5 +45,6 @@ terraform.rc
 inventory.ini
 gitlab.mtrag.lan.crt
 k3s.yaml
+kubeconfig.base64
 
 # End of https://www.toptal.com/developers/gitignore/api/terraform,ansible
