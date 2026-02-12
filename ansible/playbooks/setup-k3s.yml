@@ -93,3 +93,12 @@
     - name: Create Label for Workers
       shell: kubectl label --overwrite nodes {{ item }} node-role.kubernetes.io/worker=true --kubeconfig ../config/k3s.yaml
       loop: "{{ groups['k3s_worker'] }}"
+
+    - name: Deploy a test Nginx
+      shell: kubectl apply -f {{ playbook_dir }}/../../kubernetes/nginx-test.yml --kubeconfig ../config/k3s.yaml
+
+    - name: Verify if all pods has been deploy
+      shell: kubectl rollout status deployment/nginx-test --kubeconfig ../config/k3s.yaml
+    
+    - name: Delete the test nginx app
+      shell: kubectl delete -f {{ playbook_dir }}/../../kubernetes/nginx-test.yml --kubeconfig ../config/k3s.yaml
