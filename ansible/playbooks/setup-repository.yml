@@ -3,6 +3,9 @@
   hosts: main_srv
   become: true
 
+  vars:
+    ssh_key_name: id_gitlabsae
+
   tasks:
     - name: Check if SSH Key already exists
       command: |
@@ -11,7 +14,7 @@
 
     - name: Set SSH Key for the root user on GitLab
       shell: |
-        gitlab-rails runner "user = User.find_by(username: 'root'); user.keys.create!(title: 'Ansible SSH Key', key: 'ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIJNUqx/Ija/JCKimMOZexzEbtVfwPUOhN7QLYeTrMCdk gitlab.mtrag.lan')"
+        gitlab-rails runner "user = User.find_by(username: 'root'); user.keys.create!(title: 'Ansible SSH Key', key: '{{ lookup('file', '~/.ssh/{{ ssh_key_name }}.pub') }}')"
       when: gitlab_sshkey_exist.stdout == "false"
     
     - name: Check if repository already exists
@@ -35,6 +38,9 @@
   connection: local
   become: no
 
+  vars:
+    ssh_key_name: id_gitlabsae
+
   tasks:
     - name: Check if local clone exists
       stat:
@@ -42,6 +48,8 @@
       register: repo_gitlab
 
     - name: Setup the repo in local
+      environment:
+        GIT_SSH_COMMAND: "ssh -i ~/.ssh/{{ ssh_key_name }}"
       shell: |
         git clone git@gitlab.mtrag.lan:root/api-xhz7q.git /tmp/api-xhz7q
 
