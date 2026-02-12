@@ -95,12 +95,13 @@ cd api && python3 addrservice/tornado/server.py --port 8080 --config ./configs/a
 - [x] Tests unitaires et d'intégration
 - [x] README pour chaque module
 - [x] Documentation setup ProxMox
-
-### A faire
 - [x] Dockerfile pour l'API
 - [x] Configuration Terraform
 - [x] Structure Ansible (ansible.cfg, inventaire)
 - [x] Playbooks Ansible
+- [x] Création automatique repository GitLab
+
+### A faire
 - [ ] Manifests Kubernetes
 - [ ] CI/CD GitLab
 
@@ -147,7 +148,7 @@ cd api && python3 addrservice/tornado/server.py --port 8080 --config ./configs/a
 - [x] Module command pour exécuter des commandes shell
 - [x] Option --limit pour cibler un host spécifique
 - [x] Commande find avec -atime/-amin pour nettoyage sélectif
-- [x] Module shell vs command (shell pour pipes/redirections, command par défaut)
+- [x] Module shell vs command (shell pour pipes/redirections, command par default)
 - [x] Module service (state, enabled)
 - [x] Paramètre creates pour idempotence avec shell/command
 - [x] Concept d'idempotence (changed=0 sur seconde exécution)
@@ -196,7 +197,7 @@ cd api && python3 addrservice/tornado/server.py --port 8080 --config ./configs/a
 - [x] Image de base slim (python:3.8-slim) pour réduire la taille
 - [x] Instructions de base : FROM, WORKDIR, EXPOSE, COPY, RUN, CMD
 - [x] Utilisateur non-root avec adduser et instruction USER
-- [x] Optimisation des layers (ordre COPY requirements.txt → pip install → COPY code)
+- [x] Optimisation des layers (pip install avant COPY du code)
 - [x] Option --no-cache-dir avec pip pour réduire la taille de l'image
 - [x] Fichier .dockerignore pour exclure fichiers du build
 - [x] Exclusion __pycache__/ et fichiers de test/documentation
@@ -331,13 +332,14 @@ cd api && python3 addrservice/tornado/server.py --port 8080 --config ./configs/a
   - Documentation créée :
     - docs/setup-k3s.md (architecture, prérequis, usage, commandes kubectl)
     - ansible/README.md mis à jour avec setup-k3s.yml
-- Issue #23 en cours : Création automatique repository GitLab
+- Issue #23 terminée : Création automatique repository GitLab
   - Playbook setup-repository.yml créé avec 2 plays :
     - Play 1 (main_srv) : Configuration GitLab (clé SSH, création projet)
     - Play 2 (localhost) : Clone, copie API, commit et push
   - Utilisation gitlab-rails runner (sans API token)
   - Clé SSH configurable via variable ssh_key_name
-  - GIT_SSH_COMMAND avec -o StrictHostKeyChecking=no
+  - GIT_SSH_COMMAND pour personnaliser la commande SSH de git
+  - -o StrictHostKeyChecking=no pour désactiver vérification host SSH
   - lookup('file') pour lire la clé publique dynamiquement
   - Concaténation Jinja2 avec ~ apprise
   - Idempotence via vérification empty_repo? et hostvars cross-play
