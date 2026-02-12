@@ -210,6 +210,24 @@ cd api && python3 addrservice/tornado/server.py --port 8080 --config ./configs/a
 - [x] Commandes kubectl : get nodes, get pods, get deploy, logs
 - [x] Labels des nodes (master/worker)
 
+### GitLab Rails Runner
+- [x] gitlab-rails runner pour interagir avec GitLab sans API token
+- [x] User.find_by(username: 'root') pour trouver un utilisateur
+- [x] user.keys.create! pour ajouter une clé SSH
+- [x] user.keys.pluck(:title).include? pour vérifier si clé existe
+- [x] Project.find_by(name: '...') pour trouver un projet
+- [x] project.present? et project.empty_repo? pour vérifications
+- [x] Projects::CreateService.new(user, {}).execute pour créer un projet
+
+### Ansible (compléments session #23)
+- [x] lookup('file', path) pour lire le contenu d'un fichier local
+- [x] Concaténation Jinja2 avec ~ (pas d'imbrication {{ }} dans {{ }})
+- [x] environment: pour définir des variables d'environnement par tâche
+- [x] GIT_SSH_COMMAND pour personnaliser la commande SSH de git
+- [x] -o StrictHostKeyChecking=no pour désactiver vérification host SSH
+- [x] playbook_dir pour obtenir le chemin absolu du dossier du playbook
+- [x] hostvars[groups['group'][0]]['var'] pour accès cross-play variables
+
 ---
 
 ## Notes de Session
@@ -313,3 +331,13 @@ cd api && python3 addrservice/tornado/server.py --port 8080 --config ./configs/a
   - Documentation créée :
     - docs/setup-k3s.md (architecture, prérequis, usage, commandes kubectl)
     - ansible/README.md mis à jour avec setup-k3s.yml
+- Issue #23 en cours : Création automatique repository GitLab
+  - Playbook setup-repository.yml créé avec 2 plays :
+    - Play 1 (main_srv) : Configuration GitLab (clé SSH, création projet)
+    - Play 2 (localhost) : Clone, copie API, commit et push
+  - Utilisation gitlab-rails runner (sans API token)
+  - Clé SSH configurable via variable ssh_key_name
+  - GIT_SSH_COMMAND avec -o StrictHostKeyChecking=no
+  - lookup('file') pour lire la clé publique dynamiquement
+  - Concaténation Jinja2 avec ~ apprise
+  - Idempotence via vérification empty_repo? et hostvars cross-play
