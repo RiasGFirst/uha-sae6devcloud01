@@ -24,7 +24,7 @@
 
     - name: Create the repository
       shell: |
-        gitlab-rails runner "user = User.find_by(username: 'root'); Projects::CreateService.new(user, { name: 'api-xhz7q', visibility_level: 0 }).execute"
+        gitlab-rails runner "user = User.find_by(username: 'root'); Projects::CreateService.new(user, { name: 'api-xhz7q', visibility_level: 20 }).execute"
       when: gitlab_repo_exist.stdout == "false"
     
     - name: Check if GitLab repository is empty
@@ -55,6 +55,7 @@
 
         cp -r {{ playbook_dir }}/../../api/* /tmp/api-xhz7q/
         cp {{ playbook_dir }}/../../api/.gitignore /tmp/api-xhz7q/
+        cp {{ playbook_dir }}/../../api/.gitlab-ci.yml /tmp/api-xhz7q/
         cp {{ playbook_dir }}/../../api/.dockerignore /tmp/api-xhz7q/
 
         cd /tmp/api-xhz7q/
