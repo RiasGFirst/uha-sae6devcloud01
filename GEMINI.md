@@ -102,6 +102,7 @@ cd api && python3 addrservice/tornado/server.py --port 8080 --config ./configs/a
 - [x] Structure Ansible (ansible.cfg, inventaire)
 - [x] Playbooks Ansible
 - [x] Création automatique repository GitLab
+- [x] Manifests Kubernetes (API Deployment et Service) #27
 
 ### A faire
 - [ ] Manifests Kubernetes
@@ -204,14 +205,12 @@ cd api && python3 addrservice/tornado/server.py --port 8080 --config ./configs/a
 - [x] Fichier .dockerignore pour exclure fichiers du build
 - [x] Exclusion __pycache__/ et fichiers de test/documentation
 
-### Kubernetes (K3S)
-- [x] Architecture cluster : 1 master (server) + 2 workers (agents)
-- [x] Installation K3S via script officiel get.k3s.io
-- [x] Token de jointure : /var/lib/rancher/k3s/server/node-token
-- [x] Kubeconfig : /etc/rancher/k3s/k3s.yaml
-- [x] Variable KUBECONFIG pour éviter --kubeconfig à chaque commande
-- [x] Commandes kubectl : get nodes, get pods, get deploy, logs
-- [x] Labels des nodes (master/worker)
+### Kubernetes (compléments)
+- [x] Différence entre `port`, `targetPort` et `nodePort`
+- [x] Rôle du `port` (interne au cluster)
+- [x] Rôle du `targetPort` (port du conteneur)
+- [x] Rôle du `nodePort` (port externe sur les nœuds)
+- [x] Plage de ports autorisée pour les `nodePort` (30000-32767 par défaut)
 
 ### GitLab Rails Runner
 - [x] gitlab-rails runner pour interagir avec GitLab sans API token
@@ -344,3 +343,9 @@ cd api && python3 addrservice/tornado/server.py --port 8080 --config ./configs/a
   - lookup('file') pour lire la clé publique dynamiquement
   - Concaténation Jinja2 avec ~ apprise
   - Idempotence via vérification empty_repo? et hostvars cross-play
+
+**2026-02-13** :
+- Issue #27 terminée : Validation et raffinement des manifests Kubernetes
+  - Compréhension approfondie de la distinction entre `port`, `targetPort`, et `nodePort` dans un Service Kubernetes de type NodePort.
+  - Maîtrise de la plage de ports autorisée pour les `nodePort`s.
+  - Mise à jour du `README.md` du dossier `kubernetes`.
