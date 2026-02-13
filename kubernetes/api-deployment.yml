@@ -1,0 +1,23 @@
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: api-python
+  labels:
+    app: api-python
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: api-python
+  template:
+    metadata:
+      labels:
+        app: api-python
+    spec:
+      containers:
+      - name: api-python
+        image: gitlab.mtrag.lan:5050/root/api-xhz7q:latest # Image a recuperer
+        imagePullPolicy : Always # Mise a jour de l'image
+        ports:
+        - containerPort: 8080
