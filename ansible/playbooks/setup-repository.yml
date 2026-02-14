@@ -80,7 +80,7 @@
           }).execute"
       when: gitlab_repo_exist.stdout == "false"
     
-    - name: Add CICD Variables
+    - name: Add KUBE_NAMESPACE CICD Variables
       gitlab_project_variable:
         api_url: 'https://gitlab.mtrag.lan'
         api_token: '{{ gitlab_api_token }}'
@@ -91,13 +91,22 @@
             value: 'default'
             variable_type: 'env_var'
             protected: true
-          - name: 'KUBECONFIG'
-            value: "{{ lookup('file', playbook_dir ~ '/../config/kubeconfig.base64') | b64decode }}"
-            variable_type: 'file'
-            masked: true
-            protected: true
         state: present
         
+    - name: Add KUBECONFIG CICD Variables
+      gitlab_project_variable:
+        api_url: 'https://gitlab.mtrag.lan'
+        api_token: '{{ gitlab_api_token }}'
+        project: 'root/api-xhz7q'
+        validate_certs: false
+        variables:
+          - name: 'KUBECONFIG'
+            value: "{{ lookup('file', playbook_dir ~ '/../config/kubeconfig.base64')}}"
+            variable_type: 'env_var'
+            # masked: true
+            protected: true
+        state: present
+
     - name: Check if GitLab repository is empty
       shell: |
         gitlab-rails runner "puts Project.find_by(name: 'api-xhz7q').empty_repo?.inspect"
@@ -128,6 +137,7 @@
         cp {{ playbook_dir }}/../../api/.gitignore /tmp/api-xhz7q/
         cp {{ playbook_dir }}/../../api/.gitlab-ci.yml /tmp/api-xhz7q/
         cp {{ playbook_dir }}/../../api/.dockerignore /tmp/api-xhz7q/
+        cp {{ playbook_dir }}/../../kubernetes/api-*.yml /tmp/api-xhz7q/k3s/
 
         cd /tmp/api-xhz7q/
         git add .
