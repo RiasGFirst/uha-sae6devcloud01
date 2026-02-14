@@ -103,6 +103,7 @@ cd api && python3 addrservice/tornado/server.py --port 8080 --config ./configs/a
 - [x] Playbooks Ansible
 - [x] Création automatique repository GitLab
 - [x] Manifests Kubernetes (API Deployment et Service) #27
+- [x] Ajout et gestion des variables CI/CD GitLab
 
 ### A faire
 - [ ] Manifests Kubernetes
@@ -195,6 +196,7 @@ cd api && python3 addrservice/tornado/server.py --port 8080 --config ./configs/a
 - [x] Handlers et ordre d'exécution (fin du play, problème si échec avant)
 - [x] Pattern idempotence : créer un fichier marqueur + stat + when
 - [x] Différence entre flush_handlers et restart explicite
+- [x] Module gitlab_project_variable et paramètre validate_certs pour la gestion des certificats auto-signés
 
 ### Docker
 - [x] Image de base slim (python:3.8-slim) pour réduire la taille
@@ -349,3 +351,6 @@ cd api && python3 addrservice/tornado/server.py --port 8080 --config ./configs/a
   - Compréhension approfondie de la distinction entre `port`, `targetPort`, et `nodePort` dans un Service Kubernetes de type NodePort.
   - Maîtrise de la plage de ports autorisée pour les `nodePort`s.
   - Mise à jour du `README.md` du dossier `kubernetes`.
+**2026-02-14** :
+- Résolution du problème d'installation de la librairie `python-gitlab` via `apt` (`python3-gitlab`).
+- Résolution de l'erreur `SSL: CERTIFICATE_VERIFY_FAILED` pour le module `gitlab_project_variable` en utilisant le paramètre `validate_certs: false`.
