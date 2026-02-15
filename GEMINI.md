@@ -103,10 +103,12 @@ cd api && python3 addrservice/tornado/server.py --port 8080 --config ./configs/a
 - [x] Playbooks Ansible
 - [x] Création automatique repository GitLab
 - [x] Manifests Kubernetes (API Deployment et Service) #27
+- [x] Ajout et gestion des variables CI/CD GitLab
+- [x] CI/CD GitLab
+- [x] Issue #24 terminée : Pipeline CI/CD complet
 
 ### A faire
-- [ ] Manifests Kubernetes
-- [ ] CI/CD GitLab
+- [ ] Manifests Kubernetes (à affiner)
 
 ---
 
@@ -195,6 +197,9 @@ cd api && python3 addrservice/tornado/server.py --port 8080 --config ./configs/a
 - [x] Handlers et ordre d'exécution (fin du play, problème si échec avant)
 - [x] Pattern idempotence : créer un fichier marqueur + stat + when
 - [x] Différence entre flush_handlers et restart explicite
+- [x] Module gitlab_project_variable et paramètre validate_certs pour la gestion des certificats auto-signés
+- [x] Débogage avancé : isoler une erreur en séparant les tâches
+- [x] Analyse des contraintes de l'API GitLab (ex: variables masquées sur une seule ligne)
 
 ### Docker
 - [x] Image de base slim (python:3.8-slim) pour réduire la taille
@@ -229,6 +234,24 @@ cd api && python3 addrservice/tornado/server.py --port 8080 --config ./configs/a
 - [x] -o StrictHostKeyChecking=no pour désactiver vérification host SSH
 - [x] playbook_dir pour obtenir le chemin absolu du dossier du playbook
 - [x] hostvars[groups['group'][0]]['var'] pour accès cross-play variables
+
+### GitLab CI/CD
+- [x] Structure d'un pipeline : `stages`, `jobs`
+- [x] Définition d'un job : `stage`, `image` (`name`, `entrypoint`)
+- [x] Surcharge de l'entrypoint (`entrypoint: [""]`) et compréhension de son utilité
+- [x] Exécution de commandes avec `script` et `before_script`
+- [x] Utilisation de linters (Hadolint) pour la qualité du Dockerfile
+- [x] Compréhension du mécanisme d'échec de job via les codes de sortie (0 pour succès, non-zéro pour échec)
+- [x] Débogage d'un job CI avec `pwd` et `ls` pour vérifier le contexte d'exécution
+- [x] Build d'images Docker sans `dind` avec Kaniko (`executor`)
+- [x] Configuration de l'authentification au registry GitLab pour Kaniko via `config.json`
+- [x] Utilisation des variables CI/CD prédéfinies (`CI_REGISTRY_USER`, `CI_REGISTRY_PASSWORD`, `CI_REGISTRY`, `CI_REGISTRY_IMAGE`, `CI_COMMIT_SHA`)
+- [x] Déploiement sur Kubernetes avec `kubectl` depuis un job CI
+- [x] Gestion des secrets (Kubeconfig) via les variables CI/CD du projet (encodage Base64)
+- [x] Décodage de variables Base64 avec `echo $VAR | base64 --decode`
+- [x] Application de manifests K8s avec `kubectl apply -f <dossier>`
+- [x] Vérification d'un déploiement avec `kubectl rollout status deployment/<name>`
+- [x] Exécution conditionnelle de jobs avec `rules: - if: '$CI_COMMIT_BRANCH == "..."'`
 
 ---
 
@@ -349,3 +372,14 @@ cd api && python3 addrservice/tornado/server.py --port 8080 --config ./configs/a
   - Compréhension approfondie de la distinction entre `port`, `targetPort`, et `nodePort` dans un Service Kubernetes de type NodePort.
   - Maîtrise de la plage de ports autorisée pour les `nodePort`s.
   - Mise à jour du `README.md` du dossier `kubernetes`.
+
+**2026-02-14** :
+- Débogage avancé du playbook Ansible `setup-repository.yml` :
+  - Isoler une erreur en séparant les tâches.
+  - Confirmer la syntaxe requise (`variables:`) vs celle supportée par la version du module.
+  - Identifier la cause racine d'une erreur API 404 : violation des contraintes sur les variables masquées (`masked: true`) qui doivent être sur une seule ligne.
+- Création du pipeline CI/CD complet (`.gitlab-ci.yml`) :
+  - Stage `lint` avec Hadolint pour valider le Dockerfile.
+  - Stage `build` avec Kaniko pour builder et pusher l'image de l'API vers le registry GitLab.
+  - Stage `deploy` avec `kubectl` pour déployer l'application sur le cluster K3S, incluant la gestion du Kubeconfig via une variable CI/CD.
+- Documentation de la configuration et de la structure du pipeline CI/CD dans `docs/pipeline-cicd.md`.

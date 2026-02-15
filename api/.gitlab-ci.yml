@@ -1,0 +1,40 @@
+stages:
+  - lint
+  - build
+  - deploy
+
+lint-image:
+  stage: lint
+  image:
+    name: docker.io/hadolint/hadolint:latest-alpine
+    entrypoint: [""]
+  script:
+    - "/bin/hadolint Dockerfile"
+
+build-image:
+  stage: build
+  image: 
+    name: gcr.io/kaniko-project/executor:debug
+    entrypoint: [""]
+  before_script:
+    - |
+      AUTH=$(echo -n "${CI_REGISTRY_USER}:${CI_REGISTRY_PASSWORD}" | base64)
+      echo "{\"auths\": {\"$CI_REGISTRY\": {\"auth\": \"$AUTH\"}}}" > /kaniko/.docker/config.json
+  script:
+    - /kaniko/executor --cache=true --dockerfile=Dockerfile --context=. --destination=${CI_REGISTRY_IMAGE}:${CI_COMMIT_SHA} --destination=${CI_REGISTRY_IMAGE}:latest --skip-tls-verify
+
+deploy-api:
+  stage: deploy
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "master"'
+  image:
+    name: bitnami/kubectl:latest
+    entrypoint: [""]
+  before_script:
+    - |
+      echo "${KUBECONFIG}" | base64 --decode > /tmp/kubeconfig
+      export KUBECONFIG=/tmp/kubeconfig
+  script:
+    - kubectl apply -f k3s/
+    - kubectl rollout status deployment/api-python
+  
