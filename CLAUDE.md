@@ -105,6 +105,7 @@ cd api && python3 addrservice/tornado/server.py --port 8080 --config ./configs/a
 - [x] Manifests Kubernetes (API Deployment et Service) #27
 - [x] Ajout et gestion des variables CI/CD GitLab
 - [x] CI/CD GitLab
+- [x] Issue #24 terminée : Pipeline CI/CD complet
 
 ### A faire
 - [ ] Manifests Kubernetes (à affiner)
@@ -152,7 +153,7 @@ cd api && python3 addrservice/tornado/server.py --port 8080 --config ./configs/a
 - [x] Module command pour exécuter des commandes shell
 - [x] Option --limit pour cibler un host spécifique
 - [x] Commande find avec -atime/-amin pour nettoyage sélectif
-- [x] Module shell vs command (shell pour pipes/redirections, command par défaut)
+- [x] Module shell vs command (shell pour pipes/redirections, command par default)
 - [x] Module service (state, enabled)
 - [x] Paramètre creates pour idempotence avec shell/command
 - [x] Concept d'idempotence (changed=0 sur seconde exécution)
@@ -354,7 +355,7 @@ cd api && python3 addrservice/tornado/server.py --port 8080 --config ./configs/a
   - Test de communication inter-nodes validé
   - Documentation créée :
     - docs/setup-k3s.md (architecture, prérequis, usage, commandes kubectl)
-    - ansible/README.md mis à jour avec setup-k3s.yml
+    - ansible/README.README.md mis à jour avec setup-k3s.yml
 - Issue #23 terminée : Création automatique repository GitLab
   - Playbook setup-repository.yml créé avec 2 plays :
     - Play 1 (main_srv) : Configuration GitLab (clé SSH, création projet)
@@ -381,3 +382,4 @@ cd api && python3 addrservice/tornado/server.py --port 8080 --config ./configs/a
   - Stage `lint` avec Hadolint pour valider le Dockerfile.
   - Stage `build` avec Kaniko pour builder et pusher l'image de l'API vers le registry GitLab.
   - Stage `deploy` avec `kubectl` pour déployer l'application sur le cluster K3S, incluant la gestion du Kubeconfig via une variable CI/CD.
+- Documentation de la configuration et de la structure du pipeline CI/CD dans `docs/pipeline-cicd.md`.
