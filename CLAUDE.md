@@ -1,4 +1,6 @@
-# CLAUDE.md - Contexte du Projet SAE 6 DevCloud
+# GEMINI.md - Contexte du Projet SAE 6 DevCloud
+
+*Ce fichier est maintenu par Gemini, votre mentor socratique, pour suivre l'avancement du projet et les concepts que vous maîtrisez.*
 
 ## Description du Projet
 
@@ -102,10 +104,10 @@ cd api && python3 addrservice/tornado/server.py --port 8080 --config ./configs/a
 - [x] Création automatique repository GitLab
 - [x] Manifests Kubernetes (API Deployment et Service) #27
 - [x] Ajout et gestion des variables CI/CD GitLab
+- [x] CI/CD GitLab
 
 ### A faire
-- [ ] Manifests Kubernetes
-- [ ] CI/CD GitLab
+- [ ] Manifests Kubernetes (à affiner)
 
 ---
 
@@ -150,7 +152,7 @@ cd api && python3 addrservice/tornado/server.py --port 8080 --config ./configs/a
 - [x] Module command pour exécuter des commandes shell
 - [x] Option --limit pour cibler un host spécifique
 - [x] Commande find avec -atime/-amin pour nettoyage sélectif
-- [x] Module shell vs command (shell pour pipes/redirections, command par default)
+- [x] Module shell vs command (shell pour pipes/redirections, command par défaut)
 - [x] Module service (state, enabled)
 - [x] Paramètre creates pour idempotence avec shell/command
 - [x] Concept d'idempotence (changed=0 sur seconde exécution)
@@ -195,24 +197,17 @@ cd api && python3 addrservice/tornado/server.py --port 8080 --config ./configs/a
 - [x] Pattern idempotence : créer un fichier marqueur + stat + when
 - [x] Différence entre flush_handlers et restart explicite
 - [x] Module gitlab_project_variable et paramètre validate_certs pour la gestion des certificats auto-signés
+- [x] Débogage avancé : isoler une erreur en séparant les tâches
+- [x] Analyse des contraintes de l'API GitLab (ex: variables masquées sur une seule ligne)
 
 ### Docker
 - [x] Image de base slim (python:3.8-slim) pour réduire la taille
 - [x] Instructions de base : FROM, WORKDIR, EXPOSE, COPY, RUN, CMD
 - [x] Utilisateur non-root avec adduser et instruction USER
-- [x] Optimisation des layers (pip install avant COPY du code)
+- [x] Optimisation des layers (ordre COPY requirements.txt → pip install → COPY code)
 - [x] Option --no-cache-dir avec pip pour réduire la taille de l'image
 - [x] Fichier .dockerignore pour exclure fichiers du build
 - [x] Exclusion __pycache__/ et fichiers de test/documentation
-
-### Kubernetes (K3S)
-- [x] Architecture cluster : 1 master (server) + 2 workers (agents)
-- [x] Installation K3S via script officiel get.k3s.io
-- [x] Token de jointure : /var/lib/rancher/k3s/server/node-token
-- [x] Kubeconfig : /etc/rancher/k3s/k3s.yaml
-- [x] Variable KUBECONFIG pour éviter --kubeconfig à chaque commande
-- [x] Commandes kubectl : get nodes, get pods, get deploy, logs
-- [x] Labels des nodes (master/worker)
 
 ### Kubernetes (compléments)
 - [x] Différence entre `port`, `targetPort` et `nodePort`
@@ -238,6 +233,24 @@ cd api && python3 addrservice/tornado/server.py --port 8080 --config ./configs/a
 - [x] -o StrictHostKeyChecking=no pour désactiver vérification host SSH
 - [x] playbook_dir pour obtenir le chemin absolu du dossier du playbook
 - [x] hostvars[groups['group'][0]]['var'] pour accès cross-play variables
+
+### GitLab CI/CD
+- [x] Structure d'un pipeline : `stages`, `jobs`
+- [x] Définition d'un job : `stage`, `image` (`name`, `entrypoint`)
+- [x] Surcharge de l'entrypoint (`entrypoint: [""]`) et compréhension de son utilité
+- [x] Exécution de commandes avec `script` et `before_script`
+- [x] Utilisation de linters (Hadolint) pour la qualité du Dockerfile
+- [x] Compréhension du mécanisme d'échec de job via les codes de sortie (0 pour succès, non-zéro pour échec)
+- [x] Débogage d'un job CI avec `pwd` et `ls` pour vérifier le contexte d'exécution
+- [x] Build d'images Docker sans `dind` avec Kaniko (`executor`)
+- [x] Configuration de l'authentification au registry GitLab pour Kaniko via `config.json`
+- [x] Utilisation des variables CI/CD prédéfinies (`CI_REGISTRY_USER`, `CI_REGISTRY_PASSWORD`, `CI_REGISTRY`, `CI_REGISTRY_IMAGE`, `CI_COMMIT_SHA`)
+- [x] Déploiement sur Kubernetes avec `kubectl` depuis un job CI
+- [x] Gestion des secrets (Kubeconfig) via les variables CI/CD du projet (encodage Base64)
+- [x] Décodage de variables Base64 avec `echo $VAR | base64 --decode`
+- [x] Application de manifests K8s avec `kubectl apply -f <dossier>`
+- [x] Vérification d'un déploiement avec `kubectl rollout status deployment/<name>`
+- [x] Exécution conditionnelle de jobs avec `rules: - if: '$CI_COMMIT_BRANCH == "..."'`
 
 ---
 
@@ -348,8 +361,7 @@ cd api && python3 addrservice/tornado/server.py --port 8080 --config ./configs/a
     - Play 2 (localhost) : Clone, copie API, commit et push
   - Utilisation gitlab-rails runner (sans API token)
   - Clé SSH configurable via variable ssh_key_name
-  - GIT_SSH_COMMAND pour personnaliser la commande SSH de git
-  - -o StrictHostKeyChecking=no pour désactiver vérification host SSH
+  - GIT_SSH_COMMAND avec -o StrictHostKeyChecking=no
   - lookup('file') pour lire la clé publique dynamiquement
   - Concaténation Jinja2 avec ~ apprise
   - Idempotence via vérification empty_repo? et hostvars cross-play
@@ -359,6 +371,13 @@ cd api && python3 addrservice/tornado/server.py --port 8080 --config ./configs/a
   - Compréhension approfondie de la distinction entre `port`, `targetPort`, et `nodePort` dans un Service Kubernetes de type NodePort.
   - Maîtrise de la plage de ports autorisée pour les `nodePort`s.
   - Mise à jour du `README.md` du dossier `kubernetes`.
+
 **2026-02-14** :
-- Résolution du problème d'installation de la librairie `python-gitlab` via `apt` (`python3-gitlab`).
-- Résolution de l'erreur `SSL: CERTIFICATE_VERIFY_FAILED` pour le module `gitlab_project_variable` en utilisant le paramètre `validate_certs: false`.
+- Débogage avancé du playbook Ansible `setup-repository.yml` :
+  - Isoler une erreur en séparant les tâches.
+  - Confirmer la syntaxe requise (`variables:`) vs celle supportée par la version du module.
+  - Identifier la cause racine d'une erreur API 404 : violation des contraintes sur les variables masquées (`masked: true`) qui doivent être sur une seule ligne.
+- Création du pipeline CI/CD complet (`.gitlab-ci.yml`) :
+  - Stage `lint` avec Hadolint pour valider le Dockerfile.
+  - Stage `build` avec Kaniko pour builder et pusher l'image de l'API vers le registry GitLab.
+  - Stage `deploy` avec `kubectl` pour déployer l'application sur le cluster K3S, incluant la gestion du Kubeconfig via une variable CI/CD.
