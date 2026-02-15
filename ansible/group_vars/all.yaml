@@ -1,0 +1,6 @@
+domain: mtrag.lan
+gitlab_hostname: uha-gitlab
+k3s_master_hostname: uha-k3s-master
+k3s_worker_hostnames: ["uha-k3s-worker1", "uha-k3s-worker2"]
+registry_url: uha-gitlab.mtrag.lan:5050
+project_name: api-xhz7q

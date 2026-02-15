@@ -17,7 +17,7 @@ spec:
     spec:
       containers:
       - name: api-python
-        image: gitlab.mtrag.lan:5050/root/api-xhz7q:latest # Image a recuperer
+        image: uha-gitlab.mtrag.lan:5050/root/api-xhz7q:latest # Image a recuperer
         imagePullPolicy : Always # Mise a jour de l'image
         ports:
         - containerPort: 8080

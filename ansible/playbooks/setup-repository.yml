@@ -5,6 +5,7 @@
 
   vars:
     ssh_key_name: id_gitlabsae
+    gitlab_fqdn: '{{gitlab_hostname}}.{{domain}}'
 
   tasks:
     - name: Install python3-gitlab librairy
@@ -50,7 +51,6 @@
       delegate_to: localhost
       become: no
 
-
     - name: Check if SSH Key already exists
       command: |
         gitlab-rails runner "user = User.find_by(username: 'root'); 
@@ -67,7 +67,7 @@
     
     - name: Check if repository already exists
       shell: |
-        gitlab-rails runner "puts Project.find_by(name: 'api-xhz7q').present?.inspect"
+        gitlab-rails runner "puts Project.find_by(name: '{{ project_name }}').present?.inspect"
       register: gitlab_repo_exist
 
     - name: Create the repository
@@ -75,16 +75,16 @@
         gitlab-rails runner "user = User.find_by(username: 'root'); 
         Projects::CreateService.new(
           user, { 
-            name: 'api-xhz7q', 
+            name: '{{ project_name }}', 
             visibility_level: 20 
           }).execute"
       when: gitlab_repo_exist.stdout == "false"
     
     - name: Add KUBE_NAMESPACE CICD Variables
       gitlab_project_variable:
-        api_url: 'https://gitlab.mtrag.lan'
+        api_url: 'https://{{ gitlab_fqdn }}'
         api_token: '{{ gitlab_api_token }}'
-        project: 'root/api-xhz7q'
+        project: 'root/{{ project_name }}'
         validate_certs: false
         variables:
           - name: 'KUBE_NAMESPACE'
@@ -95,9 +95,9 @@
         
     - name: Add KUBECONFIG CICD Variables
       gitlab_project_variable:
-        api_url: 'https://gitlab.mtrag.lan'
+        api_url: 'https://{{ gitlab_fqdn }}'
         api_token: '{{ gitlab_api_token }}'
-        project: 'root/api-xhz7q'
+        project: 'root/{{ project_name }}'
         validate_certs: false
         variables:
           - name: 'KUBECONFIG'
@@ -109,7 +109,7 @@
 
     - name: Check if GitLab repository is empty
       shell: |
-        gitlab-rails runner "puts Project.find_by(name: 'api-xhz7q').empty_repo?.inspect"
+        gitlab-rails runner "puts Project.find_by(name: '{{ project_name }}').empty_repo?.inspect"
       register: gitlab_repo_empty
 
 
@@ -120,26 +120,38 @@
 
   vars:
     ssh_key_name: id_gitlabsae
+    gitlab_fqdn: '{{gitlab_hostname}}.{{domain}}'
 
   tasks:
     - name: Check if local clone exists
       stat:
-        path: /tmp/api-xhz7q/
+        path: '/tmp/{{ project_name }}/'
       register: repo_gitlab
+
+    - name: Create the manifest for deploiement
+      template:
+        src: '{{ playbook_dir }}/../../kubernetes/templates/api-deployment.yml.j2'
+        dest: '{{ playbook_dir }}/../../kubernetes/api-deployment.yml'
+
+    - name: Create the manifest for service
+      template:
+        src: '{{ playbook_dir }}/../../kubernetes/templates/api-service.yml.j2'
+        dest: '{{ playbook_dir }}/../../kubernetes/api-service.yml'
+
 
     - name: Setup the repo in local
       environment:
         GIT_SSH_COMMAND: "ssh -o StrictHostKeyChecking=no -i ~/.ssh/{{ ssh_key_name }}"
       shell: |
-        git clone git@gitlab.mtrag.lan:root/api-xhz7q.git /tmp/api-xhz7q
+        git clone git@{{ gitlab_fqdn }}:root/{{ project_name }}.git /tmp/{{ project_name }}
 
-        cp -r {{ playbook_dir }}/../../api/* /tmp/api-xhz7q/
-        cp {{ playbook_dir }}/../../api/.gitignore /tmp/api-xhz7q/
-        cp {{ playbook_dir }}/../../api/.gitlab-ci.yml /tmp/api-xhz7q/
-        cp {{ playbook_dir }}/../../api/.dockerignore /tmp/api-xhz7q/
-        cp {{ playbook_dir }}/../../kubernetes/api-*.yml /tmp/api-xhz7q/k3s/
+        cp -r {{ playbook_dir }}/../../api/* /tmp/{{ project_name }}/
+        cp {{ playbook_dir }}/../../api/.gitignore /tmp/{{ project_name }}/
+        cp {{ playbook_dir }}/../../api/.gitlab-ci.yml /tmp/{{ project_name }}/
+        cp {{ playbook_dir }}/../../api/.dockerignore /tmp/{{ project_name }}/
+        cp {{ playbook_dir }}/../../kubernetes/api-*.yml /tmp/{{ project_name }}/k3s/
 
-        cd /tmp/api-xhz7q/
+        cd /tmp/{{ project_name }}/
         git add .
         git diff --cached --quiet || git commit -m "chore: initial commit"
         git push -u origin master
@@ -147,5 +159,5 @@
 
     - name: Delete local repository
       file:
-        path: /tmp/api-xhz7q
+        path: /tmp/{{ project_name }}
         state: absent
