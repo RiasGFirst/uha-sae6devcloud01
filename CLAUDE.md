@@ -107,8 +107,9 @@ cd api && python3 addrservice/tornado/server.py --port 8080 --config ./configs/a
 - [x] CI/CD GitLab
 - [x] Issue #24 terminée : Pipeline CI/CD complet
 
+- [x] Issue #30 terminée : Paramétrage complet et script de déploiement
+
 ### A faire
-- [ ] Issue #30 : Paramétrage complet et script de déploiement
 - [ ] Manifests Kubernetes (à affiner)
 
 ---
@@ -138,6 +139,8 @@ cd api && python3 addrservice/tornado/server.py --port 8080 --config ./configs/a
 - [x] Lock file (.terraform.lock.hcl) et reproductibilité
 - [x] Injection de clés SSH via cloud-init (sshkeys)
 - [x] Lecture du plan Terraform (symboles ~, -/+, +, -)
+- [x] `output "nom" { value = ... }` pour exposer des valeurs.
+- [x] `terraform apply -auto-approve` pour l'exécution non interactive.
 
 ### Ansible
 - [x] Structure de base (ansible.cfg, inventory.ini, playbooks/, templates/)
@@ -168,6 +171,8 @@ cd api && python3 addrservice/tornado/server.py --port 8080 --config ./configs/a
 - [x] Multiple plays dans un seul playbook (hosts différents)
 - [x] hostvars et groups pour accéder aux variables d'autres hosts
 - [x] Module copy avec paramètre content pour créer des fichiers inline
+- [x] Centralisation des variables de configuration avec `group_vars/all.yml`
+- [x] Utilisation de `vars:` dans un playbook pour définir des variables locales construites
 - [x] Centralisation des variables de configuration avec `group_vars/all.yml`
 - [x] Utilisation de `vars:` dans un playbook pour définir des variables locales construites
 
@@ -203,6 +208,7 @@ cd api && python3 addrservice/tornado/server.py --port 8080 --config ./configs/a
 - [x] Module gitlab_project_variable et paramètre validate_certs pour la gestion des certificats auto-signés
 - [x] Débogage avancé : isoler une erreur en séparant les tâches
 - [x] Analyse des contraintes de l'API GitLab (ex: variables masquées sur une seule ligne)
+- [x] `delegate_to: localhost` pour exécuter une tâche sur la machine de contrôle
 
 ### Docker
 - [x] Image de base slim (python:3.8-slim) pour réduire la taille
@@ -219,6 +225,7 @@ cd api && python3 addrservice/tornado/server.py --port 8080 --config ./configs/a
 - [x] Rôle du `targetPort` (port du conteneur)
 - [x] Rôle du `nodePort` (port externe sur les nœuds)
 - [x] Plage de ports autorisée pour les `nodePort` (30000-32767 par défaut)
+- [x] Création de templates de manifests Kubernetes avec l'extension `.j2`
 - [x] Création de templates de manifests Kubernetes avec l'extension `.j2`
 
 ### GitLab Rails Runner
@@ -256,6 +263,20 @@ cd api && python3 addrservice/tornado/server.py --port 8080 --config ./configs/a
 - [x] Application de manifests K8s avec `kubectl apply -f <dossier>`
 - [x] Vérification d'un déploiement avec `kubectl rollout status deployment/<name>`
 - [x] Exécution conditionnelle de jobs avec `rules: - if: '$CI_COMMIT_BRANCH == "..."'`
+
+### Shell Scripting (Bash)
+- [x] Shebang `#!/bin/bash`
+- [x] `set -e` pour arrêter le script en cas d'erreur
+- [x] `if [ -f "fichier" ]; then source fichier; fi` pour charger une configuration
+- [x] Boucle `while [ -z "$VAR" ]; do ... done` pour forcer la saisie
+- [x] `read -p "Prompt: " VAR` pour la saisie interactive
+- [x] `VAR=${VAR:-default}` pour assigner une valeur par défaut
+- [x] `VAR=$(commande)` pour la substitution de commande
+- [x] `echo -e "$VAR"` pour interpréter les caractères spéciaux (ex: `\n`)
+- [x] `cat << EOF | sudo tee /chemin/fichier` pour modifier des fichiers système
+- [x] `sudo systemctl restart service` pour redémarrer un service
+- [x] `cat << EOF_SUMMARY` pour afficher un résumé formaté
+- [x] `cd` pour la navigation entre les dossiers
 
 ---
 
@@ -389,7 +410,14 @@ cd api && python3 addrservice/tornado/server.py --port 8080 --config ./configs/a
 - Documentation de la configuration et de la structure du pipeline CI/CD dans `docs/pipeline-cicd.md`.
 
 **2026-02-15** :
-- Début de l'Issue #30 : Paramétrage complet de l'infrastructure.
-- Centralisation des variables globales (domaine, hostnames) dans `ansible/group_vars/all.yaml`.
-- Refactoring des playbooks (`setup-bind9`, `setup-gitlab`, `setup-k3s`, `setup-repository`) pour utiliser les variables centralisées.
-- Création de templates Jinja2 (`.j2`) pour les manifests Kubernetes et génération via Ansible.
+- **Achèvement de l'Issue #30 : Paramétrage complet de l'infrastructure.**
+- Centralisation des variables globales dans `ansible/group_vars/all.yaml`.
+- Refactoring complet des playbooks Ansible pour utiliser les variables centralisées.
+- Création de templates Jinja2 pour les manifests Kubernetes.
+- **Création du script d'orchestration `deploy.sh` :**
+  - Gestion de configuration (`config.env`) et saisie interactive.
+  - Génération dynamique des fichiers de variables pour Terraform et Ansible.
+  - Exécution séquentielle de `terraform apply` et des playbooks Ansible.
+  - Communication inter-outils (output Terraform -> variable Bash -> config DNS).
+  - Configuration du DNS local et récupération du mot de passe GitLab.
+  - Affichage d'un résumé final.
