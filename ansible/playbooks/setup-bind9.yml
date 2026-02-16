@@ -2,9 +2,6 @@
 - name: Setup Bind9 on the infrastructure
   hosts: main_srv
 
-  vars:
-    domain: mtrag.lan
-
   tasks:
     - name: Install Bind9
       apt:
@@ -63,9 +60,6 @@
 
 - name: Initialize DNS on all the infrastructure
   hosts: k3s
-
-  vars:
-    domain: mtrag.lan
 
   tasks:
     - name: Stop and Disable systemd-resolved

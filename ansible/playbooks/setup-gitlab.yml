@@ -2,6 +2,9 @@
 - name: Setup GitLab on the infrastructure
   hosts: main_srv
 
+  vars:
+    gitlab_fqdn: "{{ gitlab_hostname }}.{{ domain }}" 
+
   tasks:
     #== DOCKER ==#
     - name: Verify if Docker is installed
@@ -64,7 +67,7 @@
     - name: Pre-configure GitLab to disable Let's Encrypt
       copy:
         content: |
-          external_url 'https://gitlab.mtrag.lan'
+          external_url 'https://{{ gitlab_fqdn }}'
           letsencrypt['enable'] = false
         dest: /etc/gitlab/gitlab.rb
         mode: '0600'
@@ -79,30 +82,30 @@
     - name: Generate self-signed SSL certificate
       command: >
         openssl req -x509 -nodes -days 365 -newkey rsa:2048 \
-        -keyout /etc/gitlab/ssl/gitlab.mtrag.lan.key \
-        -out /etc/gitlab/ssl/gitlab.mtrag.lan.crt \
-        -subj "/CN=gitlab.mtrag.lan" \
-        -addext "subjectAltName=DNS:gitlab.mtrag.lan"
+        -keyout /etc/gitlab/ssl/{{ gitlab_fqdn }}.key \
+        -out /etc/gitlab/ssl/{{ gitlab_fqdn }}.crt \
+        -subj "/CN={{ gitlab_fqdn }}" \
+        -addext "subjectAltName=DNS:{{ gitlab_fqdn }}"
       args:
-        creates: /etc/gitlab/ssl/gitlab.mtrag.lan.crt
+        creates: /etc/gitlab/ssl/{{ gitlab_fqdn }}.crt
 
     - name: Set permissions on SSL private key
       file:
-        path: /etc/gitlab/ssl/gitlab.mtrag.lan.key
+        path: /etc/gitlab/ssl/{{ gitlab_fqdn }}.key
         mode: '0600'
 
     - name: Install GitLab-CE package
       apt:
         name: gitlab-ce
       environment:
-        EXTERNAL_URL: "https://gitlab.mtrag.lan"
+        EXTERNAL_URL: "https://{{ gitlab_fqdn }}"
       async: 1800    # 30 min
       poll: 60
     
     - name: Enable registry GitLab
       lineinfile:
         path: /etc/gitlab/gitlab.rb
-        line: "registry_external_url 'https://gitlab.mtrag.lan:5050'"
+        line: "registry_external_url 'https://{{ registry_url }}'"
         regexp: "^registry_external_url"
       notify: Reconfigure GitLab
     
@@ -121,6 +124,13 @@
     - name: Get Root Initial Password
       shell: cat /root/initial_root_password | grep "Password:" | cut -d ":" -f2
       register: gitlab_passwd
+
+    - name: Save Password locally
+      copy:
+        content: "{{ gitlab_passwd.stdout }}"
+        dest: "{{ playbook_dir }}/../config/gitlab_root_password.txt"
+      delegate_to: localhost
+      become: no
 
     - name: Show the password
       debug:
@@ -149,12 +159,12 @@
 
     - name: Adding a Runner 
       shell: gitlab-runner register --non-interactive \
-        --url https://gitlab.mtrag.lan \
+        --url https://{{ gitlab_fqdn }} \
         --registration-token {{ gitlab_runner_token.stdout }} \
         --executor docker \
         --docker-image alpine:latest \
         --docker-dns {{ hostvars[groups['main_srv'][0]]['ansible_host'] }} \
-        --tls-ca-file /etc/gitlab/ssl/gitlab.mtrag.lan.crt
+        --tls-ca-file /etc/gitlab/ssl/{{ gitlab_fqdn }}.crt
       when: not gitlab_runner_needed.stat.exists
 
     - name: Validate the creation of the runner
@@ -167,8 +177,8 @@
     #== GET SSL Certificate ==#
     - name: Download SSL Certificate for later
       fetch:
-        src: /etc/gitlab/ssl/gitlab.mtrag.lan.crt
-        dest: ../config/gitlab.mtrag.lan.crt
+        src: /etc/gitlab/ssl/{{ gitlab_fqdn }}.crt
+        dest: ../config/{{ gitlab_fqdn }}.crt
         flat: yes
     #=========================#
 
@@ -183,6 +193,9 @@
   hosts: k3s
   become: true
 
+  vars:
+    gitlab_fqdn: "{{ gitlab_hostname }}.{{ domain }}" 
+
   tasks:
     #== SSL ==#
     - name: Verify SSL directory
@@ -193,8 +206,8 @@
     
     - name: Copy CRT file
       copy:
-        src: ../config/gitlab.mtrag.lan.crt
-        dest: /usr/local/share/ca-certificates/gitlab.mtrag.lan.crt
+        src: ../config/{{ gitlab_fqdn }}.crt
+        dest: /usr/local/share/ca-certificates/{{ gitlab_fqdn }}.crt
     
     - name: Reload CA-Certificate
       command: update-ca-certificates

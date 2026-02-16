@@ -1,0 +1,9 @@
+domain: sae.lan
+gitlab_hostname: gitlab
+k3s_master_hostname: k3s-master
+k3s_worker_hostnames:
+  - k3s-worker1
+  - k3s-worker2
+registry_url: gitlab.sae.lan:5050
+project_name: api-xhz7q
+ssh_key_name: id_gitlabsae

@@ -49,3 +49,11 @@ uha-sae6devcloud01/
 - **kubernetes/** : Fichiers de configurations Kubernetes
 - **terraform/** : Fichiers de configurations Terraform
 
+## Usage
+Pour demarrer le projet veuillez suivre la documentation de deploiement [Documentation](docs/deployment-guide.md)
+Le deploiement complet prend environ 30min.
+
+```
+cp config.env.example config.env
+./deploy.sh
+```

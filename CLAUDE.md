@@ -108,6 +108,7 @@ cd api && python3 addrservice/tornado/server.py --port 8080 --config ./configs/a
 - [x] Issue #24 terminée : Pipeline CI/CD complet
 
 ### A faire
+- [ ] Issue #30 : Paramétrage complet et script de déploiement
 - [ ] Manifests Kubernetes (à affiner)
 
 ---
@@ -153,7 +154,7 @@ cd api && python3 addrservice/tornado/server.py --port 8080 --config ./configs/a
 - [x] Module command pour exécuter des commandes shell
 - [x] Option --limit pour cibler un host spécifique
 - [x] Commande find avec -atime/-amin pour nettoyage sélectif
-- [x] Module shell vs command (shell pour pipes/redirections, command par default)
+- [x] Module shell vs command (shell pour pipes/redirections, command par défaut)
 - [x] Module service (state, enabled)
 - [x] Paramètre creates pour idempotence avec shell/command
 - [x] Concept d'idempotence (changed=0 sur seconde exécution)
@@ -167,6 +168,8 @@ cd api && python3 addrservice/tornado/server.py --port 8080 --config ./configs/a
 - [x] Multiple plays dans un seul playbook (hosts différents)
 - [x] hostvars et groups pour accéder aux variables d'autres hosts
 - [x] Module copy avec paramètre content pour créer des fichiers inline
+- [x] Centralisation des variables de configuration avec `group_vars/all.yml`
+- [x] Utilisation de `vars:` dans un playbook pour définir des variables locales construites
 
 ### DNS / BIND9
 - [x] Structure BIND9 (named.conf.local, named.conf.options, db.zone)
@@ -216,6 +219,7 @@ cd api && python3 addrservice/tornado/server.py --port 8080 --config ./configs/a
 - [x] Rôle du `targetPort` (port du conteneur)
 - [x] Rôle du `nodePort` (port externe sur les nœuds)
 - [x] Plage de ports autorisée pour les `nodePort` (30000-32767 par défaut)
+- [x] Création de templates de manifests Kubernetes avec l'extension `.j2`
 
 ### GitLab Rails Runner
 - [x] gitlab-rails runner pour interagir avec GitLab sans API token
@@ -355,7 +359,7 @@ cd api && python3 addrservice/tornado/server.py --port 8080 --config ./configs/a
   - Test de communication inter-nodes validé
   - Documentation créée :
     - docs/setup-k3s.md (architecture, prérequis, usage, commandes kubectl)
-    - ansible/README.README.md mis à jour avec setup-k3s.yml
+    - ansible/README.md mis à jour avec setup-k3s.yml
 - Issue #23 terminée : Création automatique repository GitLab
   - Playbook setup-repository.yml créé avec 2 plays :
     - Play 1 (main_srv) : Configuration GitLab (clé SSH, création projet)
@@ -383,3 +387,9 @@ cd api && python3 addrservice/tornado/server.py --port 8080 --config ./configs/a
   - Stage `build` avec Kaniko pour builder et pusher l'image de l'API vers le registry GitLab.
   - Stage `deploy` avec `kubectl` pour déployer l'application sur le cluster K3S, incluant la gestion du Kubeconfig via une variable CI/CD.
 - Documentation de la configuration et de la structure du pipeline CI/CD dans `docs/pipeline-cicd.md`.
+
+**2026-02-15** :
+- Début de l'Issue #30 : Paramétrage complet de l'infrastructure.
+- Centralisation des variables globales (domaine, hostnames) dans `ansible/group_vars/all.yaml`.
+- Refactoring des playbooks (`setup-bind9`, `setup-gitlab`, `setup-k3s`, `setup-repository`) pour utiliser les variables centralisées.
+- Création de templates Jinja2 (`.j2`) pour les manifests Kubernetes et génération via Ansible.
