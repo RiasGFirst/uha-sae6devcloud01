@@ -67,3 +67,10 @@ variable "pm_password" {
     sensitive   = true
     default     = null
 }
+
+# SCRIPT INFOS
+variable "gitlab_hostname" {
+    description = "Gitlab hostname"
+    type        = string
+    default     = null
+}

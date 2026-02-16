@@ -125,6 +125,13 @@
       shell: cat /root/initial_root_password | grep "Password:" | cut -d ":" -f2
       register: gitlab_passwd
 
+    - name: Save Password locally
+      copy:
+        content: "{{ gitlab_passwd.stdout }}"
+        dest: "{{ playbook_dir }}/../config/gitlab_root_password.txt"
+      delegate_to: localhost
+      become: no
+
     - name: Show the password
       debug:
         msg: "The GitLab Password is: {{ gitlab_passwd.stdout }}"

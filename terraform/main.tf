@@ -111,3 +111,8 @@ resource "local_file" "ansible_inventory" {
   })
   filename  = "../ansible/inventory.ini"
 }
+
+output "gitlab_ip" {
+  value = proxmox_vm_qemu.vms[var.gitlab_hostname].default_ipv4_address
+  sensitive = false
+}

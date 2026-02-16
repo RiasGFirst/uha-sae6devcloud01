@@ -4,7 +4,6 @@
   become: true
 
   vars:
-    ssh_key_name: id_gitlabsae
     gitlab_fqdn: '{{gitlab_hostname}}.{{domain}}'
 
   tasks:
@@ -119,7 +118,6 @@
   become: no
 
   vars:
-    ssh_key_name: id_gitlabsae
     gitlab_fqdn: '{{gitlab_hostname}}.{{domain}}'
 
   tasks:
