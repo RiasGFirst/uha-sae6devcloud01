@@ -49,5 +49,6 @@ kubeconfig.base64
 api_token.txt
 config.env
 gitlab_root_password.txt
+ansible_log.txt
 
 # End of https://www.toptal.com/developers/gitignore/api/terraform,ansible
