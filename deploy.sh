@@ -137,6 +137,9 @@ EOF
 # Ajouter les VMs dans terraform.tfvars
 echo -e "$VMS_HCL" >> terraform/terraform.tfvars
 
+# SUPRESSION DES KNOWN HOSTS
+rm -f ~/.ssh/known_hosts*
+
 # APPLICATION DES MODIFICATIONS AVEC TERRAFORM
 echo "### Application Terraform ###"
 cd terraform/
@@ -185,7 +188,8 @@ ansible-playbook playbooks/setup-repository.yml
 
 cd ..
 
-sleep 60
+echo "Waiting for the CI/CD pipeline to be finished"
+sleep 120
 
 # Récapitulatif
 cat << EOF_SUMMARY
